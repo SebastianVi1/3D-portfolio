@@ -1,0 +1,63 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Commands
+
+Bun is the package manager and the runtime. Do not use `node`, `npm` or `npx`; use `bun` and `bunx`.
+
+```sh
+bun install
+bun run dev          # Vite dev server
+bun run build        # type check (tsc -b) and production build into dist/
+bun run lint         # oxlint on src, scripts and vite.config.ts
+bun run preview      # serve dist/
+bun run personajes   # rebuild public/models/personajes from the Blender exports
+```
+
+There is no test suite. Check visual changes in a browser on both graphics backends: open the site normally for WebGPU, and with `?renderer=webgl` for the WebGL 2 fallback. In development a badge shows the backend in use.
+
+The build prints `IMPORT_IS_UNDEFINED WebGLRenderer` from React Three Fiber. It is expected and harmless. In development, drei's `Html` logs a "synchronously unmount" error and Fiber logs a `THREE.Clock` deprecation; both are known.
+
+## Conventions
+
+- Commit messages are in English. Do not add Claude attribution to commits or pull requests.
+- Site copy is in Spanish and written for recruiters first. Code and comments are in English.
+- `--color-construx` (orange) is only for the Construx project.
+
+## Architecture
+
+A single-page portfolio. A 3D world of six islands is the navigation, and each island is a route. The page text is normal HTML over the canvas, so the site stays usable without 3D.
+
+**The URL is the only source of the active page.** `CameraRig` and `Character` read it with `useLocation`. The Zustand store (`src/store/scene.ts`) only holds load status, download progress, backend and the hovered island.
+
+**`src/content/islands.ts` ties everything together**: route path, menu label, camera view and character, plus names of objects inside `archipielago.glb` (`anchor`, `shore`). The route paths are repeated in `src/main.tsx` and must match. The other files in `src/content/` hold the page copy.
+
+**Loading and failure**
+- `src/downloadModel.ts` starts downloading the world from the first script, next to the lazily loaded 3D code. It is not a preload tag because Safari would download the file twice.
+- `Background.tsx` shows the progress bar, then the canvas once `World` sets `ready` on its second frame. If the renderer, the model or the 3D code fails, the status becomes `failed` and a picture of the map replaces the canvas.
+- Characters load after the world, each in its own `Suspense`. A failed character is skipped.
+
+**Layout and camera are coupled.** `src/layout.ts` tells `CameraRig` how much of the screen the panel covers, so the island is centred in the free part. Keep it in step with the `side` and `short` variants in `src/index.css` and the panel sizes in `Panel.tsx` and `Home.tsx`.
+
+## 3D constraints
+
+- `vite.config.ts` aliases `three` to `three/webgpu`, and the renderer is always `WebGPURenderer`. Import drei by deep path (`@react-three/drei/web/Html`), because its main index breaks with the alias.
+- GLSL `ShaderMaterial` does not work. Write shaders in TSL, as in `water.ts` and `Sky.tsx`.
+- React stays on 19.3.x, because React Three Fiber 9 requires a version below 19.4.
+- The world's lighting is baked and its materials are unlit. Only the glass bottle and the characters react to light, through the environment map in `RoomLight.tsx`.
+- `createWorld.ts` animates objects by the prefix of their Blender name (`velero`, `nube`, `gaviota`...). Renaming them in Blender stops the motion without an error.
+- Every animation needs a still version for `useReducedMotion`.
+- Clicks and hover use one invisible cylinder per island (`IslandTarget.tsx`), sized from its foam ring. The `isla_*` meshes have stray vertices, so do not measure those.
+
+## Characters
+
+- The originals are in `src/assets/personajes-3d/`, which is not in git. The site only reads the compressed copies in `public/models/personajes/`, so run `bun run personajes` after changing one.
+- `scripts/personajes.ts` also separates the legs from the body, because the models only have the clips `Idle` and `Saludo`. `Character.tsx` animates the walk in code and finds the parts by the end of their names (`pierna_izq`, `pierna_der`, `saludo`).
+- Each `path` in `islands.ts` is a closed walk measured to stay clear of trees, houses and rocks. Check it again if the island changes.
+
+## Assets and hosting
+
+- Blender files, `web/` (the original WebGL viewer that parts of `src/three` were ported from) and the reference render stay out of git. `public/models/archipielago.glb` is a copy of `web/archipielago.glb`.
+- `wrangler.jsonc` configures Cloudflare Workers static assets serving `dist/`, with every unknown path handled by the router in the browser.
+- `VITE_SITE_URL` in `.env` (committed, not a secret) is the public address. It is empty until the site has one, and link previews need it.
