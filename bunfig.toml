@@ -1,0 +1,3 @@
+[run]
+# Run tools such as Vite on Bun, even when they ask for Node.
+bun = true
