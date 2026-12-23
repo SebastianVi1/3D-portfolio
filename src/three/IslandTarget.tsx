@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { MathUtils, Vector3, type Box3 } from 'three/webgpu'
 import { HOME_PATH, type Island } from '../content/islands'
 import { useSceneStore } from '../store/scene'
+import { useDialog } from '../useDialog'
 
 const TARGET_HEIGHT = 1.6
 /** Pointer travel in pixels above which a click counts as dragging the camera. */
@@ -24,7 +25,9 @@ interface Props {
 export function IslandTarget({ island, anchor, bounds }: Props) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const onHome = pathname === HOME_PATH
+  const introduced = useDialog(HOME_PATH).done
+  const onMap = pathname === HOME_PATH && introduced
+  const setTold = useSceneStore((state) => state.setTold)
   const hovered = useSceneStore((state) => state.hoveredPath === island.path)
   const setHoveredPath = useSceneStore((state) => state.setHoveredPath)
   const label = useRef<HTMLDivElement>(null)
@@ -48,10 +51,15 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
     const zoom = (controls as CameraControlsImpl | null)?.distance ?? Infinity
     // The label of the island on screen would cover its character.
     const pointedAt = hovered && pathname !== island.path
-    const visible = onHome || pointedAt || zoom > OVERVIEW_DISTANCE
+    const visible = onMap || pointedAt || zoom > OVERVIEW_DISTANCE
     label.current.style.visibility = visible ? 'visible' : 'hidden'
   })
 
+  const visit = () => {
+    // The home page is the map, so picking its island on the map plays the introduction again.
+    if (island.path === HOME_PATH && introduced) setTold(HOME_PATH, 0)
+    void navigate(island.path)
+  }
   const enter = () => setHoveredPath(island.path)
   const leave = () => {
     if (useSceneStore.getState().hoveredPath === island.path) setHoveredPath(null)
@@ -71,7 +79,7 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
         onPointerOut={leave}
         onClick={(event) => {
           event.stopPropagation()
-          if (event.delta <= DRAG_LIMIT) navigate(island.path)
+          if (event.delta <= DRAG_LIMIT) visit()
         }}
       >
         <cylinderGeometry args={[1, 1, 1, 16]} />
@@ -87,7 +95,7 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
             data-hovered={hovered}
             onPointerEnter={enter}
             onPointerLeave={leave}
-            onClick={() => navigate(island.path)}
+            onClick={visit}
             className="pointer-events-auto cursor-pointer rounded-lg bg-paper px-3 pt-1 pb-0.5 font-display text-xl font-bold whitespace-nowrap shadow-[0_3px_0_var(--color-ink)] transition-colors data-[hovered=true]:bg-ink data-[hovered=true]:text-paper"
           >
             {island.label}

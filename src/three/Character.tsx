@@ -7,7 +7,7 @@ import {
   AnimationMixer, CatmullRomCurve3, Euler, MathUtils, Quaternion, Vector3,
   type Group, type Object3D,
 } from 'three/webgpu'
-import type { Island } from '../content/islands'
+import { HOME_PATH, type Island } from '../content/islands'
 import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
 import { FLIGHT_SECONDS } from './CameraRig'
@@ -54,24 +54,26 @@ function loadCharacter(name: string) {
 }
 
 /** True for a few seconds once the camera reaches the island, also when the visitor picks its page again. */
-function useArrival(path: string) {
+function useArrival(path: string, onMap: boolean) {
   const { pathname, key } = useLocation()
+  // The end of the introduction counts as a new visit, so the character also waves goodbye.
+  const visit = `${key} ${onMap}`
   const here = pathname === path
   const [greetedVisit, setGreetedVisit] = useState<string | null>(null)
 
   useEffect(() => {
     if (!here) return
-    // The first page opens without a camera flight.
-    const delay = key === 'default' ? 0 : GREETING_DELAY_MS
-    const start = setTimeout(() => setGreetedVisit(key), delay)
+    // The site opens without a camera flight, except on the home page.
+    const delay = key === 'default' && path !== HOME_PATH ? 0 : GREETING_DELAY_MS
+    const start = setTimeout(() => setGreetedVisit(visit), delay)
     const end = setTimeout(() => setGreetedVisit(null), delay + GREETING_MS)
     return () => {
       clearTimeout(start)
       clearTimeout(end)
     }
-  }, [here, key])
+  }, [here, key, path, visit])
 
-  return here && greetedVisit === key
+  return here && greetedVisit === visit
 }
 
 interface Props {
@@ -123,8 +125,8 @@ const direction = new Vector3()
 
 function Inhabitant({ island, model, reducedMotion }: Props & { model: GLTF }) {
   const hovered = useSceneStore((state) => state.hoveredPath === island.path)
-  const arrived = useArrival(island.path)
-  const { talking } = useDialog(island.path)
+  const { talking, done } = useDialog(island.path)
+  const arrived = useArrival(island.path, island.path === HOME_PATH && done)
   const greeting = hovered || arrived
   /** Stands still and faces the visitor. */
   const attentive = greeting || talking

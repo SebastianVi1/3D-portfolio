@@ -10,13 +10,15 @@ interface Props {
   step: number
   total: number
   /** The element with the line, which the sheet animation starts from. */
-  lineRef: Ref<HTMLParagraphElement>
+  lineRef?: Ref<HTMLParagraphElement>
+  skipLabel: string
+  endLabel: string
   onNext: () => void
-  onShowAll: () => void
+  onSkip: () => void
 }
 
 /** The speech bubble of a character. The 3D scene keeps it above the character's head. */
-export function Bubble({ speaker, line, step, total, lineRef, onNext, onShowAll }: Props) {
+export function Bubble({ speaker, line, step, total, lineRef, skipLabel, endLabel, onNext, onSkip }: Props) {
   const card = useRef<HTMLDivElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
   const reducedMotion = useReducedMotion()
@@ -72,12 +74,12 @@ export function Bubble({ speaker, line, step, total, lineRef, onNext, onShowAll 
           {last ? (
             <span />
           ) : (
-            <button type="button" onClick={onShowAll} className="min-h-11 cursor-pointer font-bold text-sea underline underline-offset-4">
-              Ver todo
+            <button type="button" onClick={onSkip} className="min-h-11 cursor-pointer font-bold text-sea underline underline-offset-4">
+              {skipLabel}
             </button>
           )}
           <button ref={nextButton} type="button" onClick={onNext} className={`${primaryButton} cursor-pointer`}>
-            {last ? 'Terminar' : 'Siguiente'}
+            {last ? endLabel : 'Siguiente'}
           </button>
         </div>
         <span

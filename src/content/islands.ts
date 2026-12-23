@@ -25,10 +25,10 @@ export const HOME_PATH = '/'
 export const islands: Island[] = [
   {
     path: HOME_PATH, label: 'Inicio', anchor: 'ancla_inicio', shore: 'espuma_4_faro',
-    view: [0, 2.3, 5.1],
+    view: [-2.2, 2.5, 4.6],
     character: {
       model: 'farero', ground: 0.3,
-      path: [[0.49, 1.19], [0.84, 1.35], [0.94, 1.68], [1.35, 1.8], [0.94, 2.03], [0.54, 2.39], [0.63, 2.01], [0.71, 1.56]],
+      path: [[0.49, 1.19], [0.84, 1.35], [0.94, 1.68], [1, 1.85], [0.94, 2.03], [0.54, 2.39], [0.63, 2.01], [0.71, 1.56]],
     },
   },
   {

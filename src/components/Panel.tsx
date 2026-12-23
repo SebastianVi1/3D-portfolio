@@ -28,6 +28,8 @@ export function Panel({ title, parts }: Props) {
   const { dialog, told, total, done, talking, sheetOpen } = useDialog(pathname)
   const loading = useSceneStore((state) => state.status === 'loading')
   const setTold = useSceneStore((state) => state.setTold)
+  // Whoever asks for the map gets the map, even without having heard the introduction.
+  const skipIntroduction = useCallback(() => setTold(HOME_PATH, Infinity), [setTold])
   const reducedMotion = useReducedMotion()
   usePageTitle(`${title} | ${profile.name}`)
 
@@ -38,11 +40,13 @@ export function Panel({ title, parts }: Props) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') void navigate(HOME_PATH)
+      if (event.key !== 'Escape') return
+      skipIntroduction()
+      void navigate(HOME_PATH)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [navigate])
+  }, [navigate, skipIntroduction])
 
   const next = useCallback(() => {
     takeoff.current = {
@@ -87,7 +91,11 @@ export function Panel({ title, parts }: Props) {
             <h1 ref={heading} tabIndex={-1} className="text-3xl font-bold">
               {title}
             </h1>
-            <Link to={HOME_PATH} className="flex min-h-11 shrink-0 items-center font-bold text-sea underline underline-offset-4">
+            <Link
+              to={HOME_PATH}
+              onClick={skipIntroduction}
+              className="flex min-h-11 shrink-0 items-center font-bold text-sea underline underline-offset-4"
+            >
               Ver el mapa
             </Link>
           </div>
@@ -113,8 +121,10 @@ export function Panel({ title, parts }: Props) {
           step={told + 1}
           total={total}
           lineRef={line}
+          skipLabel="Ver todo"
+          endLabel="Terminar"
           onNext={next}
-          onShowAll={showAll}
+          onSkip={showAll}
         />
       )}
 

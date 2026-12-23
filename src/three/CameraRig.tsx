@@ -23,10 +23,13 @@ const PORTRAIT_DISTANCE = 1.5
 const PANEL_DISTANCE = 1.25
 const HOME_DISTANCE = 1.15
 export const FLIGHT_SECONDS = 1.6
+/** The site opens on the whole map for this share of a flight, before going down to the introduction. */
+const OPENING_PAUSE = 0.5
 /** Radians per second that the world turns on the home page until the visitor takes over. */
 const IDLE_SPIN = 0.0367
 
 interface Flight {
+  /** From 0 to 1. Below 0 the camera waits. */
   progress: number
   lift: number
   fromPosition: Vector3
@@ -63,6 +66,8 @@ export function CameraRig({ reducedMotion }: Props) {
   // `key` also changes when the visitor picks the current page again, which returns the camera.
   const { pathname, key } = useLocation()
   const { done, sheetOpen } = useDialog(pathname)
+  /** The home page shows the map once the introduction is over. */
+  const onMap = pathname === HOME_PATH && done
   const setArrivedPath = useSceneStore((state) => state.setArrivedPath)
 
   useEffect(() => {
@@ -74,24 +79,29 @@ export function CameraRig({ reducedMotion }: Props) {
   useEffect(() => {
     const current = controls.current
     if (!current) return
-    const island = pathname === HOME_PATH ? undefined : islands.find(({ path }) => path === pathname)
+    const island = onMap ? undefined : islands.find(({ path }) => path === pathname)
     const toTarget = targetOf(island)
-    const offset = island ? new Vector3(...island.view) : HOME_POSITION.clone().sub(HOME_TARGET)
-    if (portrait) offset.multiplyScalar(PORTRAIT_DISTANCE)
-    else offset.multiplyScalar(island ? PANEL_DISTANCE : HOME_DISTANCE)
+    const mapOffset = HOME_POSITION.clone().sub(HOME_TARGET).multiplyScalar(portrait ? PORTRAIT_DISTANCE : HOME_DISTANCE)
+    const offset = island ? new Vector3(...island.view).multiplyScalar(portrait ? PORTRAIT_DISTANCE : PANEL_DISTANCE) : mapOffset
+    const opening = !placed.current && island?.path === HOME_PATH && !reducedMotion
+
+    if (opening) {
+      placed.current = true
+      void current.setLookAt(...HOME_TARGET.clone().add(mapOffset).toArray(), ...HOME_TARGET.toArray(), false)
+    }
 
     if (!placed.current || reducedMotion) {
       placed.current = true
       flight.current = null
       void current.setLookAt(...toTarget.clone().add(offset).toArray(), ...toTarget.toArray(), false)
-      setArrivedPath(pathname)
+      setArrivedPath(island?.path ?? null)
       return
     }
     setArrivedPath(null)
     const fromPosition = current.getPosition(new Vector3())
     const fromTarget = current.getTarget(new Vector3())
     flight.current = {
-      progress: 0,
+      progress: opening ? -OPENING_PAUSE : 0,
       // Rise on long trips between islands so the camera clears the lighthouse and the volcano.
       lift: Math.min(fromTarget.distanceTo(toTarget) * 0.25, 3),
       fromPosition,
@@ -99,7 +109,7 @@ export function CameraRig({ reducedMotion }: Props) {
       offset,
       island,
     }
-  }, [pathname, key, portrait, reducedMotion, setArrivedPath])
+  }, [pathname, key, onMap, portrait, reducedMotion, setArrivedPath])
 
   useEffect(() => {
     const current = controls.current
@@ -127,9 +137,9 @@ export function CameraRig({ reducedMotion }: Props) {
       void current.setLookAt(...position.toArray(), ...target.toArray(), false)
       if (trip.progress === 1) {
         flight.current = null
-        setArrivedPath(pathname)
+        setArrivedPath(trip.island?.path ?? null)
       }
-    } else if (idle.current && !reducedMotion && pathname === HOME_PATH) {
+    } else if (idle.current && !reducedMotion && onMap) {
       void current.rotate(-IDLE_SPIN * delta, 0, false)
     }
   })
@@ -161,7 +171,7 @@ export function CameraRig({ reducedMotion }: Props) {
     head.copy(spotOf(island))
     head.y += BUBBLE_HEIGHT
     head.project(camera)
-    const covered = coveredArea(size.width, size.height, { isHome: false, sheetOpen, hasDialog: true })
+    const covered = coveredArea(size.width, size.height, { isHome: pathname === HOME_PATH, sheetOpen, hasDialog: true })
     placeBubble(((head.x + 1) / 2) * size.width, ((1 - head.y) / 2) * size.height, size.width, size.height, covered)
   })
 

@@ -1,12 +1,23 @@
 interface Dialog {
   /** Name of the character, shown in its bubble. */
   speaker: string
-  /** One line for each part of the page, in the same order as the `parts` of its Panel. Keep them under 130 characters. */
+  /**
+   * One line for each part of the page, in the same order as the `parts` of its Panel. Keep them under 130 characters.
+   * The home page has no parts: its lines are the introduction, and the map follows.
+   */
   lines: string[]
 }
 
 /** What each character says on its island, by route path. A page without a dialog shows its sheet at once. */
 export const dialogs: Partial<Record<string, Dialog>> = {
+  '/': {
+    speaker: 'El farero',
+    lines: [
+      '¡Hola! Te doy la bienvenida al archipiélago de Sebastian Villarreal. Yo soy el farero.',
+      'Sebastian es desarrollador full-stack: crea productos completos, desde la API hasta la web y la app móvil.',
+      'Cada isla cuenta una parte de su trabajo y tiene su propio guía. Elige una en el mapa. ¡Buen viaje!',
+    ],
+  },
   '/sobre-mi': {
     speaker: 'Sebas',
     lines: [

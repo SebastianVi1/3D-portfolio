@@ -17,9 +17,8 @@ export function registerBubble(element: HTMLElement | null) {
 export function placeBubble(x: number, y: number, width: number, height: number, covered: { right: number; bottom: number }) {
   if (!bubble) return
   const { offsetWidth, offsetHeight } = bubble
-  const side = isSideLayout(width, height)
-  const menu = side ? 64 : 100
-  const floor = height - (side ? 0 : covered.bottom)
+  const menu = isSideLayout(width, height) ? 64 : 100
+  const floor = height - covered.bottom
   const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max))
   const left = clamp(x - offsetWidth / 2, MARGIN, width - covered.right - offsetWidth - MARGIN)
   const top = clamp(y - TAIL - offsetHeight, menu, floor - offsetHeight - TAIL - MARGIN)
