@@ -8,9 +8,9 @@ const SIZE = 256
 /** Radius of the hexagon in the picture. The rest is margin, so the rim never samples outside it. */
 const RADIUS = SIZE * 0.47
 /** Radius of the finished badge, and half of its thickness, in world units. */
-const WORLD_RADIUS = 0.17
-const HALF_THICKNESS = 0.032
-const BEVEL = 0.012
+const WORLD_RADIUS = 0.125
+const HALF_THICKNESS = 0.024
+const BEVEL = 0.009
 
 function hexagon(context: CanvasRenderingContext2D, radius: number) {
   context.beginPath()

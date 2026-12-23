@@ -15,20 +15,23 @@ const VOLCANO_PATH = '/habilidades'
 const CRATER = new Vector3(0.42, 1.75, -6.15)
 /** The times of a flight, in seconds. The badge waits in the air for a moment, large and facing the visitor. */
 const RISE = 0.75
-const HANG = 1.5
+const HANG = 1.8
+/** The wait in the air when several eruptions follow each other, and the time between those. */
+const SHORT_HANG = 0.6
+const NEXT_ERUPTION = 1.5
 const FALL = 0.7
 const BOUNCE = 0.4
-const LANDED = RISE + HANG + FALL
-/** Time between two badges of an eruption, and between them when many are left. */
-const GAP = 0.2
+/** Time between two badges of an eruption, about as fast as reading their names. */
+const GAP = 0.32
 const SHORT_GAP = 0.09
+/** When the visitor moves on early, the next eruption gives the badges in the air this long to get out of the way. */
+const CLEARING = 0.6
 const AIR_SCALE = 2
 /** The centre of a landed badge is this far above the ground, so its foot is in the sand. */
-const SUNK = 0.1
+const SUNK = 0.075
 /** Height of the badges in the air: over the speech bubble and under the menu. The bubble is higher up on phones. */
 const TOP = 2.75
 const PORTRAIT_TOP = 4.4
-const ROW = 0.62
 
 /** Puffs of smoke per badge, and the life of each. */
 const PUFFS = 9
@@ -71,6 +74,8 @@ function createBadges(world: Object3D) {
       axis: new Vector3(noise(i + 1) - 0.5, 1, noise(i + 2) - 0.5).normalize(),
       /** When it leaves the crater, or null while it is still inside. */
       start: null as number | null,
+      /** How long it waits in the air. */
+      hang: HANG,
     }
   })
   type Badge = (typeof badges)[number]
@@ -92,17 +97,17 @@ function createBadges(world: Object3D) {
   }
 
   /** Where a badge is, `age` seconds after leaving the crater. */
-  const positionAt = ({ top, land, order }: Badge, age: number, target: Vector3) => {
+  const positionAt = ({ top, land, order, hang }: Badge, age: number, target: Vector3) => {
     if (age < RISE) return target.lerpVectors(CRATER, top, 1 - (1 - age / RISE) ** 3)
-    if (age < RISE + HANG) {
+    if (age < RISE + hang) {
       target.copy(top)
       target.y += Math.sin((age - RISE) * 2.4 + order) * 0.04 - Math.sin(order) * 0.04
       return target
     }
-    const fall = Math.min(1, (age - RISE - HANG) / FALL)
+    const fall = Math.min(1, (age - RISE - hang) / FALL)
     target.lerpVectors(top, land, fall)
     target.y = MathUtils.lerp(top.y, land.y, fall * fall)
-    const bounce = MathUtils.clamp((age - LANDED) / BOUNCE, 0, 1)
+    const bounce = MathUtils.clamp((age - RISE - hang - FALL) / BOUNCE, 0, 1)
     target.y += Math.sin(bounce * Math.PI) * 0.1
     return target
   }
@@ -110,22 +115,37 @@ function createBadges(world: Object3D) {
   /** Throws the badges of the first `count` groups that are still inside, and takes back the others. */
   const throwUpTo = (count: number, time: number, still: boolean, portrait: boolean) => {
     const next = badges.filter((badge) => badge.group < count && badge.start === null)
-    const many = next.length > 5
-    const gap = many ? SHORT_GAP : GAP
-    const height = many ? TOP - ROW : portrait ? PORTRAIT_TOP : TOP
-    next.forEach((badge, i) => {
-      // When many are left there is no bubble, so the next groups go in rows below.
-      const row = many ? badge.group - next[0].group : 0
-      badge.top.y = height - Math.abs(badge.order - 2) * 0.14 - row * ROW
-      badge.start = still ? -Infinity : time + i * gap
+    const groups = [...new Set(next.map((badge) => badge.group))]
+
+    // Only the badges of the current line stay in the air. Those of the line before come down now.
+    let first = time
+    if (next.length && !still) {
+      for (const badge of badges) {
+        if (badge.start === null || time - badge.start > RISE + badge.hang) continue
+        badge.start = Math.min(badge.start, time)
+        badge.hang = Math.max(0, time - badge.start - RISE)
+        first = time + CLEARING
+      }
+    }
+
+    // Without a bubble to clear, several eruptions follow each other lower down.
+    const many = groups.length > 1
+    const height = portrait && !many ? PORTRAIT_TOP : TOP - (many ? 0.6 : 0)
+    for (const badge of next) {
+      badge.top.y = height - Math.abs(badge.order - 2) * 0.14
+      badge.hang = many ? SHORT_HANG : HANG
+      badge.start = still
+        ? -Infinity
+        : first + groups.indexOf(badge.group) * NEXT_ERUPTION + badge.order * (many ? SHORT_GAP : GAP)
       if (!still && badge.order === 0) eruptions[badge.group] = badge.start
-    })
+    }
     for (const badge of badges) if (badge.group >= count) badge.start = null
   }
 
   const update = (time: number, camera: Object3D, still: boolean) => {
     badges.forEach((badge, i) => {
-      const { mesh, heat, start, land, pose, axis } = badge
+      const { mesh, heat, start, hang, land, pose, axis } = badge
+      const landed = RISE + hang + FALL
       const age = start === null ? -1 : time - start
       mesh.visible = age >= 0
 
@@ -134,27 +154,27 @@ function createBadges(world: Object3D) {
         const life = (((age / PUFF_SECONDS + k / PUFFS) % 1) + 1) % 1
         const born = age - life * PUFF_SECONDS
         // None from the time in the air, where they would cover the logos.
-        const alive = !still && age >= 0 && born >= 0 && (born < RISE * 0.7 || born > RISE + HANG)
+        const alive = !still && age >= 0 && born >= 0 && (born < RISE * 0.7 || born > RISE + hang)
         if (alive) {
           positionAt(badge, born, place)
-          const resting = born > LANDED
-          place.y += life * (resting ? 0.34 : 0.2) + (resting ? 0.12 : 0)
+          const resting = born > landed
+          place.y += life * (resting ? 0.34 : 0.2) + (resting ? 0.09 : 0)
           place.x += Math.sin(life * 5 + i + k) * 0.03
           place.z -= 0.08
-          const size = resting ? 0.036 : 0.075
+          const size = resting ? 0.028 : 0.055
           put(i * PUFFS + k, place, size * Math.sin(Math.PI * Math.sqrt(life)) * (0.7 + noise(k + i) * 0.6))
         } else put(i * PUFFS + k, land, 0)
       }
       if (!mesh.visible) return
 
-      if (still || age > LANDED + BOUNCE) {
+      if (still || age > landed + BOUNCE) {
         mesh.position.copy(land)
         mesh.quaternion.copy(pose)
         mesh.scale.setScalar(1)
       } else {
         positionAt(badge, age, mesh.position)
         const rise = MathUtils.clamp(age / RISE, 0, 1)
-        const fall = MathUtils.clamp((age - RISE - HANG) / FALL, 0, 1)
+        const fall = MathUtils.clamp((age - RISE - hang) / FALL, 0, 1)
         mesh.scale.setScalar(MathUtils.lerp(0.4, AIR_SCALE, MathUtils.smoothstep(rise, 0, 1)) + (1 - AIR_SCALE) * MathUtils.smoothstep(fall, 0, 1))
         // Sway while it waits, so the thickness shows.
         facing.copy(camera.quaternion).multiply(spin.setFromAxisAngle(spinAxis.set(0, 1, 0), Math.sin(age * 1.7 + i) * 0.4))
@@ -163,7 +183,7 @@ function createBadges(world: Object3D) {
         mesh.quaternion.multiply(spin.setFromAxisAngle(axis, turns * Math.PI * 2))
       }
       const cold = 0.42 + (still ? 0 : Math.sin(time * 1.6 + i * 2) * 0.14)
-      heat.value = still ? cold : MathUtils.lerp(1, cold, MathUtils.smoothstep(age, 0.3, LANDED + 2))
+      heat.value = still ? cold : MathUtils.lerp(1, cold, MathUtils.smoothstep(age, 0.3, landed + 2))
     })
 
     eruptions.forEach((start, group) => {

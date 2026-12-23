@@ -28,11 +28,12 @@ export const dialogs: Partial<Record<string, Dialog>> = {
   },
   '/habilidades': {
     speaker: 'Brasa',
+    // Each line names the badges that the volcano throws out with it, in the order of skillBadges.ts.
     lines: [
-      '¡Hola! Soy Brasa y cuido el volcán. Aquí Sebastian forja sus programas con Java, TypeScript, Python y más.',
-      'Lo que no se ve también lleva fuego: hace APIs con Spring Boot, con seguridad y pruebas.',
-      'Lo que sí se ve: interfaces en React y apps móviles en Flutter.',
-      'Y para mantener todo encendido usa PostgreSQL, Docker y AWS.',
+      '¡Hola! Soy Brasa. En este volcán Sebastian forja sus programas con Java, TypeScript, JavaScript, Python y Dart.',
+      'Para el backend usa Spring Boot, Spring Security y Django, con accesos por JWT y pruebas en JUnit 5.',
+      'Lo que sí se ve lo hace con React, Vite, Astro y Tailwind CSS, y las apps móviles con Flutter.',
+      'Y para mantener todo encendido usa PostgreSQL, Docker, Git, GitHub y Linux.',
     ],
   },
   '/experiencia': {
