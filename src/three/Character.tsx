@@ -11,6 +11,7 @@ import type { Island } from '../content/islands'
 import { useSceneStore } from '../store/scene'
 import { FLIGHT_SECONDS } from './CameraRig'
 import { shadowTexture } from './createWorld'
+import { spotOf } from './spots'
 
 /** The models are 2.1 to 2.4 units tall. This makes them about as tall as the houses. */
 const SCALE = 0.26
@@ -168,6 +169,7 @@ function Inhabitant({ island, model, reducedMotion }: Props & { model: GLTF }) {
     const along = (state.distance / length) % 1
     curve.getPointAt(along, position)
     group.current.position.copy(position)
+    spotOf(island).copy(position)
 
     // Look ahead while walking, and at the visitor otherwise.
     if (greeting || reducedMotion) direction.copy(camera.position).sub(position)

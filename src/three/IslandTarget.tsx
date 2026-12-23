@@ -23,7 +23,8 @@ interface Props {
 /** The clickable area and the name label of one island. */
 export function IslandTarget({ island, anchor, bounds }: Props) {
   const navigate = useNavigate()
-  const onHome = useLocation().pathname === HOME_PATH
+  const { pathname } = useLocation()
+  const onHome = pathname === HOME_PATH
   const hovered = useSceneStore((state) => state.hoveredPath === island.path)
   const setHoveredPath = useSceneStore((state) => state.setHoveredPath)
   const label = useRef<HTMLDivElement>(null)
@@ -45,7 +46,9 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
     const scale = MathUtils.clamp(20 / distance, 0.55, 1)
     label.current.style.transform = `translateY(${1500 / distance}px) scale(${scale})`
     const zoom = (controls as CameraControlsImpl | null)?.distance ?? Infinity
-    const visible = onHome || hovered || zoom > OVERVIEW_DISTANCE
+    // The label of the island on screen would cover its character.
+    const pointedAt = hovered && pathname !== island.path
+    const visible = onHome || pointedAt || zoom > OVERVIEW_DISTANCE
     label.current.style.visibility = visible ? 'visible' : 'hidden'
   })
 

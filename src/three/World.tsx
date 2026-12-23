@@ -62,7 +62,7 @@ export function World({ onQualityChange }: Props) {
           <Character island={island} reducedMotion={reducedMotion} />
         </Suspense>
       ))}
-      <CameraRig places={places} reducedMotion={reducedMotion} />
+      <CameraRig reducedMotion={reducedMotion} />
     </>
   )
 }

@@ -3,11 +3,14 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, type ComponentRef } from 'react'
 import { useLocation } from 'react-router'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three/webgpu'
-import { HOME_PATH, type Island } from '../content/islands'
+import { HOME_PATH, islands, type Island } from '../content/islands'
 import { coveredArea } from '../layout'
+import { spotOf } from './spots'
 
 const HOME_POSITION = new Vector3(0, 18, 13.5)
 const HOME_TARGET = new Vector3(0, 0.3, 0)
+/** Height above the ground that the camera looks at: about the chest of the character. */
+const LOOK_HEIGHT = 0.45
 /** Narrow screens need a wider lens and more distance to fit the islands. */
 const PORTRAIT_FOV = 70
 const PORTRAIT_DISTANCE = 1.5
@@ -23,17 +26,26 @@ interface Flight {
   lift: number
   fromPosition: Vector3
   fromTarget: Vector3
-  toPosition: Vector3
-  toTarget: Vector3
+  /** Camera position relative to the target. */
+  offset: Vector3
+  /** The island to visit, or undefined for the whole map. */
+  island: Island | undefined
+}
+
+/** The character keeps walking during the flight, so ask again on every frame. */
+function targetOf(island: Island | undefined) {
+  if (!island) return HOME_TARGET.clone()
+  const target = spotOf(island).clone()
+  target.y += LOOK_HEIGHT
+  return target
 }
 
 interface Props {
-  places: { island: Island; anchor: Vector3 }[]
   reducedMotion: boolean
 }
 
 /** Moves the camera to the island of the current page. The URL decides where it goes. */
-export function CameraRig({ places, reducedMotion }: Props) {
+export function CameraRig({ reducedMotion }: Props) {
   const controls = useRef<ComponentRef<typeof CameraControls>>(null)
   const flight = useRef<Flight | null>(null)
   const idle = useRef(true)
@@ -53,17 +65,16 @@ export function CameraRig({ places, reducedMotion }: Props) {
   useEffect(() => {
     const current = controls.current
     if (!current) return
-    const place = pathname === HOME_PATH ? undefined : places.find(({ island }) => island.path === pathname)
-    const toTarget = place ? place.anchor.clone() : HOME_TARGET.clone()
-    const offset = place ? new Vector3(...place.island.view) : HOME_POSITION.clone().sub(HOME_TARGET)
+    const island = pathname === HOME_PATH ? undefined : islands.find(({ path }) => path === pathname)
+    const toTarget = targetOf(island)
+    const offset = island ? new Vector3(...island.view) : HOME_POSITION.clone().sub(HOME_TARGET)
     if (portrait) offset.multiplyScalar(PORTRAIT_DISTANCE)
-    else offset.multiplyScalar(place ? PANEL_DISTANCE : HOME_DISTANCE)
-    const toPosition = toTarget.clone().add(offset)
+    else offset.multiplyScalar(island ? PANEL_DISTANCE : HOME_DISTANCE)
 
     if (!placed.current || reducedMotion) {
       placed.current = true
       flight.current = null
-      void current.setLookAt(...toPosition.toArray(), ...toTarget.toArray(), false)
+      void current.setLookAt(...toTarget.clone().add(offset).toArray(), ...toTarget.toArray(), false)
       return
     }
     const fromPosition = current.getPosition(new Vector3())
@@ -74,10 +85,10 @@ export function CameraRig({ places, reducedMotion }: Props) {
       lift: Math.min(fromTarget.distanceTo(toTarget) * 0.25, 3),
       fromPosition,
       fromTarget,
-      toPosition,
-      toTarget,
+      offset,
+      island,
     }
-  }, [pathname, key, places, portrait, reducedMotion])
+  }, [pathname, key, portrait, reducedMotion])
 
   useEffect(() => {
     const current = controls.current
@@ -97,9 +108,10 @@ export function CameraRig({ places, reducedMotion }: Props) {
     if (trip) {
       trip.progress = Math.min(1, trip.progress + Math.min(delta, 0.1) / FLIGHT_SECONDS)
       const eased = MathUtils.smoothstep(trip.progress, 0, 1)
-      const position = trip.fromPosition.clone().lerp(trip.toPosition, eased)
+      const toTarget = targetOf(trip.island)
+      const position = trip.fromPosition.clone().lerp(toTarget.clone().add(trip.offset), eased)
       position.y += Math.sin(Math.PI * eased) * trip.lift
-      const target = trip.fromTarget.clone().lerp(trip.toTarget, eased)
+      const target = trip.fromTarget.clone().lerp(toTarget, eased)
       void current.setLookAt(...position.toArray(), ...target.toArray(), false)
       if (trip.progress === 1) flight.current = null
     } else if (idle.current && !reducedMotion && pathname === HOME_PATH) {

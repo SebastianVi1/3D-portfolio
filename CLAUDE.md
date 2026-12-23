@@ -40,6 +40,8 @@ A single-page portfolio. A 3D world of six islands is the navigation, and each i
 
 **Layout and camera are coupled.** `src/layout.ts` tells `CameraRig` how much of the screen the panel covers, so the island is centred in the free part. Keep it in step with the `side` and `short` variants in `src/index.css` and the panel sizes in `Panel.tsx` and `Home.tsx`.
 
+**The camera flies to the character, not to the island.** `Character` writes its position to `src/three/spots.ts` and `CameraRig` follows it during the flight. Each `view` in `islands.ts` was chosen so that no palm, tree or nearby island hides the character anywhere on its walk. If you change a `view` or a `path`, check several points of the walk.
+
 ## 3D constraints
 
 - `vite.config.ts` aliases `three` to `three/webgpu`, and the renderer is always `WebGPURenderer`. Import drei by deep path (`@react-three/drei/web/Html`), because its main index breaks with the alias.
