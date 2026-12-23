@@ -3,17 +3,28 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { App } from './App'
-import { islands } from './content/islands'
 import './index.css'
+import { About } from './pages/About'
+import { Contact } from './pages/Contact'
+import { Experience } from './pages/Experience'
+import { Home } from './pages/Home'
+import { NotFound } from './pages/NotFound'
+import { Projects } from './pages/Projects'
+import { Skills } from './pages/Skills'
 
+// Paths must match src/content/islands.ts, which ties each page to its island.
 const router = createBrowserRouter([
   {
     element: <App />,
-    // Placeholder pages. The real content arrives in Phase 3.
-    children: islands.map(({ path, label }) => ({
-      path,
-      element: <h1 className="text-2xl font-bold">{label}</h1>,
-    })),
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/sobre-mi', element: <About /> },
+      { path: '/habilidades', element: <Skills /> },
+      { path: '/experiencia', element: <Experience /> },
+      { path: '/proyectos', element: <Projects /> },
+      { path: '/contacto', element: <Contact /> },
+      { path: '*', element: <NotFound /> },
+    ],
   },
 ])
 

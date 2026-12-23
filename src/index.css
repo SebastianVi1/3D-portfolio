@@ -1,18 +1,51 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/baloo-2';
+@import '@fontsource-variable/nunito-sans';
+
+/* Panel beside the island. Smaller and portrait screens get a bottom sheet. */
+@custom-variant side (@media (min-width: 700px) and (orientation: landscape));
+/* Phones held sideways. */
+@custom-variant short (@media (max-height: 500px) and (orientation: landscape));
 
 @theme {
+  --font-sans: 'Nunito Sans Variable', system-ui, sans-serif;
+  --font-display: 'Baloo 2 Variable', system-ui, sans-serif;
   --color-ink: #17325c;
+  --color-ink-soft: #4a5f82;
   --color-paper: #fff9ec;
+  --color-sand: #f6e7c1;
+  --color-sea: #0b6f8a;
   --color-horizon: #bfe9f2;
+  /* Brand colour of Construx. Do not use it for anything else. */
+  --color-construx: #ff6a1f;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
 
-body {
-  background: var(--color-horizon);
-  color: var(--color-ink);
+  body {
+    background: var(--color-horizon);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sea);
+    outline-offset: 2px;
+  }
+
+  h1:focus {
+    outline: none;
+  }
 }

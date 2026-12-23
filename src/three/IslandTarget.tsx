@@ -73,7 +73,7 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
       </mesh>
 
       <Html position={labelPosition} center zIndexRange={[10, 0]}>
-        <div ref={label}>
+        <div ref={label} aria-hidden>
           {/* The menu offers the same links, so keep these out of the tab order. */}
           <button
             type="button"
@@ -82,7 +82,7 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
             onPointerEnter={enter}
             onPointerLeave={leave}
             onClick={() => navigate(island.path)}
-            className="cursor-pointer rounded-lg bg-paper px-3 py-1 text-lg font-bold whitespace-nowrap shadow-[0_3px_0_var(--color-ink)] transition-colors data-[hovered=true]:bg-ink data-[hovered=true]:text-paper"
+            className="cursor-pointer rounded-lg bg-paper px-3 pt-1 pb-0.5 font-display text-xl font-bold whitespace-nowrap shadow-[0_3px_0_var(--color-ink)] transition-colors data-[hovered=true]:bg-ink data-[hovered=true]:text-paper"
           >
             {island.label}
           </button>

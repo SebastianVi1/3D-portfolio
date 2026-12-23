@@ -4,12 +4,16 @@ import { useEffect, useRef, type ComponentRef } from 'react'
 import { useLocation } from 'react-router'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three/webgpu'
 import { HOME_PATH, type Island } from '../content/islands'
+import { coveredArea } from '../layout'
 
 const HOME_POSITION = new Vector3(0, 18, 13.5)
 const HOME_TARGET = new Vector3(0, 0.3, 0)
 /** Narrow screens need a wider lens and more distance to fit the islands. */
 const PORTRAIT_FOV = 66
 const PORTRAIT_DISTANCE = 1.5
+/** The page content takes up room, so step back a little. */
+const PANEL_DISTANCE = 1.25
+const HOME_DISTANCE = 1.15
 const FLIGHT_SECONDS = 1.6
 /** Radians per second that the world turns on the home page until the visitor takes over. */
 const IDLE_SPIN = 0.0367
@@ -34,6 +38,7 @@ export function CameraRig({ places, reducedMotion }: Props) {
   const flight = useRef<Flight | null>(null)
   const idle = useRef(true)
   const placed = useRef(false)
+  const shift = useRef({ x: 0, y: 0, view: '' })
   const get = useThree((state) => state.get)
   const portrait = useThree((state) => state.size.width < state.size.height)
   // `key` also changes when the visitor picks the current page again, which returns the camera.
@@ -52,6 +57,7 @@ export function CameraRig({ places, reducedMotion }: Props) {
     const toTarget = place ? place.anchor.clone() : HOME_TARGET.clone()
     const offset = place ? new Vector3(...place.island.view) : HOME_POSITION.clone().sub(HOME_TARGET)
     if (portrait) offset.multiplyScalar(PORTRAIT_DISTANCE)
+    else offset.multiplyScalar(place ? PANEL_DISTANCE : HOME_DISTANCE)
     const toPosition = toTarget.clone().add(offset)
 
     if (!placed.current || reducedMotion) {
@@ -99,6 +105,21 @@ export function CameraRig({ places, reducedMotion }: Props) {
     } else if (idle.current && !reducedMotion && pathname === HOME_PATH) {
       void current.rotate(-IDLE_SPIN * delta, 0, false)
     }
+  })
+
+  // Slide the picture so the island is centred in the part the page content leaves free.
+  useFrame(({ camera, size }, delta) => {
+    const { right, top, bottom } = coveredArea(size.width, size.height, pathname === HOME_PATH)
+    const x = right / 2
+    const y = (bottom - top) / 2
+    const current = shift.current
+    const jump = reducedMotion || current.view === ''
+    current.x = jump ? x : MathUtils.damp(current.x, x, 4, delta)
+    current.y = jump ? y : MathUtils.damp(current.y, y, 4, delta)
+    const view = [size.width, size.height, current.x.toFixed(1), current.y.toFixed(1)].join()
+    if (view === current.view) return
+    current.view = view
+    ;(camera as PerspectiveCamera).setViewOffset(size.width, size.height, current.x, current.y, size.width, size.height)
   })
 
   return (

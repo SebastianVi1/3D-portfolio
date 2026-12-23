@@ -1,0 +1,80 @@
+import { Panel } from '../components/Panel'
+import { ExternalLink, Tags } from '../components/ui'
+import { construx, projects, type Project } from '../content/projects'
+
+function Construx() {
+  const { image } = construx
+  return (
+    <article>
+      <img
+        src={image.src}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        className="h-auto w-full rounded-xl border-2 border-construx"
+      />
+      <h2 className="mt-4 text-2xl font-bold">{construx.name}</h2>
+      <p className="mb-2 text-ink-soft">{construx.kind}</p>
+      <p className="mb-3">{construx.description}</p>
+      <Tags items={construx.tags} />
+      <details className="mt-3">
+        <summary className="cursor-pointer py-2 font-bold">Qué resuelve y cómo está construido</summary>
+        <ul className="list-disc space-y-1 pl-5">
+          {construx.problems.map((problem) => (
+            <li key={problem}>{problem}</li>
+          ))}
+        </ul>
+        <dl className="mt-4 space-y-2">
+          {construx.parts.map(({ name, detail, href }) => (
+            <div key={name}>
+              <dt className="font-bold">{name}</dt>
+              <dd>
+                {detail} {href && <ExternalLink href={href} about={name}>Ver código</ExternalLink>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+      <ExternalLink href={construx.href}>Visitar construxmx.com</ExternalLink>
+    </article>
+  )
+}
+
+function ProjectRow({ project }: { project: Project }) {
+  const { name, kind, description, tags, image, links } = project
+  return (
+    <article className="grid grid-cols-[88px_minmax(0,1fr)] gap-4 border-t-2 border-sand pt-5">
+      <img
+        src={image.src}
+        alt=""
+        loading="lazy"
+        className={`size-22 rounded-xl bg-sand ${image.fit === 'contain' ? 'object-contain p-3' : 'object-cover object-top'}`}
+      />
+      <div>
+        <h3 className="text-xl font-bold">{name}</h3>
+        <p className="mb-1 text-ink-soft">{kind}</p>
+        <p className="mb-2">{description}</p>
+        <Tags items={tags} />
+        <p className="mt-1 flex flex-wrap gap-x-5">
+          {links.map(({ label, href }) => (
+            <ExternalLink key={href} href={href} about={name}>
+              {label}
+            </ExternalLink>
+          ))}
+        </p>
+      </div>
+    </article>
+  )
+}
+
+export function Projects() {
+  return (
+    <Panel title="Proyectos">
+      <Construx />
+      <h2 className="sr-only">Otros proyectos</h2>
+      {projects.map((project) => (
+        <ProjectRow key={project.name} project={project} />
+      ))}
+    </Panel>
+  )
+}
