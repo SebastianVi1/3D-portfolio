@@ -33,7 +33,7 @@ const FOOT = new Color('#cfe0f3')
 const TOP = new Color('#ffffff')
 
 /** A repeatable random number from 0 to 1. */
-function noise(seed: number) {
+export function noise(seed: number) {
   const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453
   return value - Math.floor(value)
 }

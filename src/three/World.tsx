@@ -7,6 +7,7 @@ import { Box3, Vector3 } from 'three/webgpu'
 import { islands } from '../content/islands'
 import { modelFile } from '../downloadModel'
 import { useSceneStore } from '../store/scene'
+import { Badges } from './Badges'
 import { CameraRig } from './CameraRig'
 import { Character } from './Character'
 import { createWorld } from './createWorld'
@@ -64,6 +65,7 @@ export function World({ onQualityChange }: Props) {
           <Character island={island} reducedMotion={reducedMotion} />
         </Suspense>
       ))}
+      <Badges world={root} reducedMotion={reducedMotion} />
       {playsOpening && <Opening />}
       <CameraRig reducedMotion={reducedMotion} />
     </>

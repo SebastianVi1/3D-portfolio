@@ -63,6 +63,7 @@ A single-page portfolio. A 3D world of six islands is the navigation, and each i
 
 - The originals are in `src/assets/personajes-3d/`, which is not in git. The site only reads the compressed copies in `public/models/personajes/`, so run `bun run personajes` after changing one.
 - `scripts/personajes.ts` also separates the legs from the body, because the models only have the clips `Idle` and `Saludo`. `Character.tsx` animates the walk in code and finds the parts by the end of their names (`pierna_izq`, `pierna_der`, `saludo`).
+- With each line of Brasa the volcano throws out the badges of that group in `skills.ts` (`Badges.tsx`, drawn by `burntBadge.ts`). `src/content/skillBadges.ts` has the logo, the colour and the landing spot of each. The spots stay clear of Brasa's walk and of the palms, so check them if either changes.
 - Each `path` in `islands.ts` is a closed walk measured to stay clear of trees, houses and rocks. Check it again if the island changes.
 
 ## Assets and hosting
