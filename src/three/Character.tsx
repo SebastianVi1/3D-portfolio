@@ -9,6 +9,7 @@ import {
 } from 'three/webgpu'
 import type { Island } from '../content/islands'
 import { useSceneStore } from '../store/scene'
+import { useDialog } from '../useDialog'
 import { FLIGHT_SECONDS } from './CameraRig'
 import { shadowTexture } from './createWorld'
 import { spotOf } from './spots'
@@ -123,7 +124,10 @@ const direction = new Vector3()
 function Inhabitant({ island, model, reducedMotion }: Props & { model: GLTF }) {
   const hovered = useSceneStore((state) => state.hoveredPath === island.path)
   const arrived = useArrival(island.path)
+  const { talking } = useDialog(island.path)
   const greeting = hovered || arrived
+  /** Stands still and faces the visitor. */
+  const attentive = greeting || talking
   const clip = greeting ? 'Saludo' : 'Idle'
   const group = useRef<Group>(null)
   const body = useRef<Group>(null)
@@ -131,6 +135,8 @@ function Inhabitant({ island, model, reducedMotion }: Props & { model: GLTF }) {
     age: 0,
     distance: 0,
     walking: 0,
+    /** How far the waving arm is down, from 0 to 1. */
+    armDown: 0,
     /** The arm as the animation left it, before lowering it for the walk. */
     arm: null as Quaternion | null,
   })
@@ -163,8 +169,9 @@ function Inhabitant({ island, model, reducedMotion }: Props & { model: GLTF }) {
     const size = reducedMotion ? 1 : MathUtils.smoothstep(state.age, 0, APPEAR_SECONDS)
     group.current.scale.setScalar(SCALE * Math.max(size, 0.001))
 
-    // Slow down to greet, and speed up again afterwards.
-    state.walking = reducedMotion ? 0 : MathUtils.damp(state.walking, greeting ? 0 : 1, 6, step)
+    // Slow down for the visitor, and speed up again afterwards.
+    state.walking = reducedMotion ? 0 : MathUtils.damp(state.walking, attentive ? 0 : 1, 6, step)
+    state.armDown = MathUtils.damp(state.armDown, greeting ? 0 : 1, 6, step)
     state.distance += SPEED * state.walking * step
     const along = (state.distance / length) % 1
     curve.getPointAt(along, position)
@@ -172,7 +179,7 @@ function Inhabitant({ island, model, reducedMotion }: Props & { model: GLTF }) {
     spotOf(island).copy(position)
 
     // Look ahead while walking, and at the visitor otherwise.
-    if (greeting || reducedMotion) direction.copy(camera.position).sub(position)
+    if (attentive || reducedMotion) direction.copy(camera.position).sub(position)
     else curve.getTangentAt(along, direction)
     const heading = Math.atan2(direction.x, direction.z)
     const turn = MathUtils.euclideanModulo(heading - body.current.rotation.y + Math.PI, Math.PI * 2) - Math.PI
@@ -191,7 +198,7 @@ function Inhabitant({ island, model, reducedMotion }: Props & { model: GLTF }) {
     body.current.position.y = cycle ? (1 - Math.abs(swing)) * state.walking * 0.05 : 0
     if (arm && armLowered) {
       state.arm = (state.arm ?? new Quaternion()).copy(arm.quaternion)
-      arm.quaternion.slerp(armLowered, state.walking)
+      arm.quaternion.slerp(armLowered, state.armDown)
     }
   })
 

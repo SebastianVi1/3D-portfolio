@@ -4,13 +4,18 @@ import { useEffect, useRef, type ComponentRef } from 'react'
 import { useLocation } from 'react-router'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three/webgpu'
 import { HOME_PATH, islands, type Island } from '../content/islands'
+import { placeBubble } from '../bubblePosition'
 import { coveredArea } from '../layout'
+import { useSceneStore } from '../store/scene'
+import { useDialog } from '../useDialog'
 import { spotOf } from './spots'
 
 const HOME_POSITION = new Vector3(0, 18, 13.5)
 const HOME_TARGET = new Vector3(0, 0.3, 0)
 /** Height above the ground that the camera looks at: about the chest of the character. */
 const LOOK_HEIGHT = 0.45
+/** Height above the ground that the speech bubble points at: just over the head. */
+const BUBBLE_HEIGHT = 0.68
 /** Narrow screens need a wider lens and more distance to fit the islands. */
 const PORTRAIT_FOV = 70
 const PORTRAIT_DISTANCE = 1.5
@@ -40,6 +45,8 @@ function targetOf(island: Island | undefined) {
   return target
 }
 
+const head = new Vector3()
+
 interface Props {
   reducedMotion: boolean
 }
@@ -55,6 +62,8 @@ export function CameraRig({ reducedMotion }: Props) {
   const portrait = useThree((state) => state.size.width < state.size.height)
   // `key` also changes when the visitor picks the current page again, which returns the camera.
   const { pathname, key } = useLocation()
+  const { done, sheetOpen } = useDialog(pathname)
+  const setArrivedPath = useSceneStore((state) => state.setArrivedPath)
 
   useEffect(() => {
     const camera = get().camera as PerspectiveCamera
@@ -75,8 +84,10 @@ export function CameraRig({ reducedMotion }: Props) {
       placed.current = true
       flight.current = null
       void current.setLookAt(...toTarget.clone().add(offset).toArray(), ...toTarget.toArray(), false)
+      setArrivedPath(pathname)
       return
     }
+    setArrivedPath(null)
     const fromPosition = current.getPosition(new Vector3())
     const fromTarget = current.getTarget(new Vector3())
     flight.current = {
@@ -88,18 +99,19 @@ export function CameraRig({ reducedMotion }: Props) {
       offset,
       island,
     }
-  }, [pathname, key, portrait, reducedMotion])
+  }, [pathname, key, portrait, reducedMotion, setArrivedPath])
 
   useEffect(() => {
     const current = controls.current
     if (!current) return
     const takeOver = () => {
+      if (flight.current) setArrivedPath(flight.current.island?.path ?? null)
       flight.current = null
       idle.current = false
     }
     current.addEventListener('controlstart', takeOver)
     return () => current.removeEventListener('controlstart', takeOver)
-  }, [])
+  }, [setArrivedPath])
 
   useFrame((_, delta) => {
     const current = controls.current
@@ -113,7 +125,10 @@ export function CameraRig({ reducedMotion }: Props) {
       position.y += Math.sin(Math.PI * eased) * trip.lift
       const target = trip.fromTarget.clone().lerp(toTarget, eased)
       void current.setLookAt(...position.toArray(), ...target.toArray(), false)
-      if (trip.progress === 1) flight.current = null
+      if (trip.progress === 1) {
+        flight.current = null
+        setArrivedPath(pathname)
+      }
     } else if (idle.current && !reducedMotion && pathname === HOME_PATH) {
       void current.rotate(-IDLE_SPIN * delta, 0, false)
     }
@@ -121,7 +136,11 @@ export function CameraRig({ reducedMotion }: Props) {
 
   // Slide the picture so the island is centred in the part the page content leaves free.
   useFrame(({ camera, size }, delta) => {
-    const { right, top, bottom } = coveredArea(size.width, size.height, pathname === HOME_PATH)
+    const { right, top, bottom } = coveredArea(size.width, size.height, {
+      isHome: pathname === HOME_PATH,
+      sheetOpen,
+      hasDialog: !done,
+    })
     const x = right / 2
     const y = (bottom - top) / 2
     const current = shift.current
@@ -132,6 +151,18 @@ export function CameraRig({ reducedMotion }: Props) {
     if (view === current.view) return
     current.view = view
     ;(camera as PerspectiveCamera).setViewOffset(size.width, size.height, current.x, current.y, size.width, size.height)
+  })
+
+  // Keep the speech bubble over the character's head.
+  useFrame(({ camera, size }) => {
+    const island = islands.find(({ path }) => path === pathname)
+    if (done || !island) return
+    camera.updateMatrixWorld()
+    head.copy(spotOf(island))
+    head.y += BUBBLE_HEIGHT
+    head.project(camera)
+    const covered = coveredArea(size.width, size.height, { isHome: false, sheetOpen, hasDialog: true })
+    placeBubble(((head.x + 1) / 2) * size.width, ((1 - head.y) / 2) * size.height, size.width, size.height, covered)
   })
 
   return (

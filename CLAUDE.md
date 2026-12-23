@@ -29,7 +29,7 @@ The build prints `IMPORT_IS_UNDEFINED WebGLRenderer` from React Three Fiber. It 
 
 A single-page portfolio. A 3D world of six islands is the navigation, and each island is a route. The page text is normal HTML over the canvas, so the site stays usable without 3D.
 
-**The URL is the only source of the active page.** `CameraRig` and `Character` read it with `useLocation`. The Zustand store (`src/store/scene.ts`) only holds load status, download progress, backend and the hovered island.
+**The URL is the only source of the active page.** `CameraRig` and `Character` read it with `useLocation`. The Zustand store (`src/store/scene.ts`) holds load status, download progress, backend, the hovered island, the island the camera has reached, and how far each dialog has got.
 
 **`src/content/islands.ts` ties everything together**: route path, menu label, camera view and character, plus names of objects inside `archipielago.glb` (`anchor`, `shore`). The route paths are repeated in `src/main.tsx` and must match. The other files in `src/content/` hold the page copy.
 
@@ -38,7 +38,11 @@ A single-page portfolio. A 3D world of six islands is the navigation, and each i
 - `Background.tsx` shows the progress bar, then the canvas once `World` sets `ready` on its second frame. If the renderer, the model or the 3D code fails, the status becomes `failed` and a picture of the map replaces the canvas.
 - Characters load after the world, each in its own `Suspense`. A failed character is skipped.
 
-**Layout and camera are coupled.** `src/layout.ts` tells `CameraRig` how much of the screen the panel covers, so the island is centred in the free part. Keep it in step with the `side` and `short` variants in `src/index.css` and the panel sizes in `Panel.tsx` and `Home.tsx`.
+**Each island page is a dialog.** A page passes its sections as `parts` to `Panel`, and `src/content/dialogs.ts` has one spoken line per part, in the same order. The visitor moves on, the line flies to the side sheet (`sheetMotion.ts`) and the part appears there. `useDialog` derives the state for the page, the character and the camera. A finished dialog shows the full sheet until the site is reloaded. Without 3D, or on a page without a dialog, the sheet is complete at once.
+
+**The bubble is HTML, but the scene moves it.** `CameraRig` projects the character's head and calls `placeBubble` in `src/bubblePosition.ts`. That module and `useDialog` must not import Three.js, because the page loads them before the 3D code.
+
+**Layout and camera are coupled.** `src/layout.ts` tells `CameraRig` how much of the screen the sheet and the bubble take, so the island is centred in the free part. Keep it in step with the `side` and `short` variants in `src/index.css` and the panel sizes in `Panel.tsx` and `Home.tsx`.
 
 **The camera flies to the character, not to the island.** `Character` writes its position to `src/three/spots.ts` and `CameraRig` follows it during the flight. Each `view` in `islands.ts` was chosen so that no palm, tree or nearby island hides the character anywhere on its walk. If you change a `view` or a `path`, check several points of the walk.
 

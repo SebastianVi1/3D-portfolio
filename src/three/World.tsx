@@ -11,7 +11,7 @@ import { CameraRig } from './CameraRig'
 import { Character } from './Character'
 import { createWorld } from './createWorld'
 import { IslandTarget } from './IslandTarget'
-import { useReducedMotion } from './useReducedMotion'
+import { useReducedMotion } from '../useReducedMotion'
 
 const model = modelFile.then((file) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file, ''))
 model.catch(() => {})

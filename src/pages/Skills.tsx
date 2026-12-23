@@ -4,12 +4,13 @@ import { skillGroups } from '../content/skills'
 
 export function Skills() {
   return (
-    <Panel title="Habilidades">
-      {skillGroups.map(({ title, skills }) => (
+    <Panel
+      title="Habilidades"
+      parts={skillGroups.map(({ title, skills }) => (
         <Section key={title} title={title}>
           <Tags items={skills} />
         </Section>
       ))}
-    </Panel>
+    />
   )
 }

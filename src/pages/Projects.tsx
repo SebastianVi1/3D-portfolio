@@ -67,14 +67,24 @@ function ProjectRow({ project }: { project: Project }) {
   )
 }
 
+function ProjectRows({ projects }: { projects: Project[] }) {
+  return projects.map((project) => <ProjectRow key={project.name} project={project} />)
+}
+
 export function Projects() {
   return (
-    <Panel title="Proyectos">
-      <Construx />
-      <h2 className="sr-only">Otros proyectos</h2>
-      {projects.map((project) => (
-        <ProjectRow key={project.name} project={project} />
-      ))}
-    </Panel>
+    <Panel
+      title="Proyectos"
+      parts={[
+        <Construx key="construx" />,
+        <div key="primeros" className="space-y-7">
+          <h2 className="sr-only">Otros proyectos</h2>
+          <ProjectRows projects={projects.slice(0, 3)} />
+        </div>,
+        <div key="resto" className="space-y-7">
+          <ProjectRows projects={projects.slice(3)} />
+        </div>,
+      ]}
+    />
   )
 }
