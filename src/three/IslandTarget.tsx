@@ -1,0 +1,93 @@
+import { Html, useCursor, type CameraControlsImpl } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+import { MathUtils, Vector3, type Box3 } from 'three/webgpu'
+import { HOME_PATH, type Island } from '../content/islands'
+import { useSceneStore } from '../store/scene'
+
+const TARGET_HEIGHT = 1.6
+/** Pointer travel in pixels above which a click counts as dragging the camera. */
+const DRAG_LIMIT = 6
+/** On an island page, labels stay hidden until the camera is at least this far out. */
+const OVERVIEW_DISTANCE = 15
+
+interface Props {
+  island: Island
+  anchor: Vector3
+  bounds: Box3
+}
+
+/** The clickable area and the name label of one island. */
+export function IslandTarget({ island, anchor, bounds }: Props) {
+  const navigate = useNavigate()
+  const onHome = useLocation().pathname === HOME_PATH
+  const hovered = useSceneStore((state) => state.hoveredPath === island.path)
+  const setHoveredPath = useSceneStore((state) => state.setHoveredPath)
+  const label = useRef<HTMLDivElement>(null)
+  useCursor(hovered)
+
+  const { center, size, labelPosition } = useMemo(
+    () => ({
+      center: bounds.getCenter(new Vector3()).setY(TARGET_HEIGHT / 2),
+      size: bounds.getSize(new Vector3()),
+      labelPosition: new Vector3(anchor.x, 0.15, anchor.z),
+    }),
+    [anchor, bounds],
+  )
+
+  // Keep the label just below the island at every zoom level.
+  useFrame(({ camera, controls }) => {
+    if (!label.current) return
+    const distance = camera.position.distanceTo(labelPosition)
+    const scale = MathUtils.clamp(20 / distance, 0.55, 1)
+    label.current.style.transform = `translateY(${1500 / distance}px) scale(${scale})`
+    const zoom = (controls as CameraControlsImpl | null)?.distance ?? Infinity
+    const visible = onHome || hovered || zoom > OVERVIEW_DISTANCE
+    label.current.style.visibility = visible ? 'visible' : 'hidden'
+  })
+
+  const enter = () => setHoveredPath(island.path)
+  const leave = () => {
+    if (useSceneStore.getState().hoveredPath === island.path) setHoveredPath(null)
+  }
+
+  return (
+    <>
+      {/* A simple invisible shape: testing the pointer against the full model would be slow. */}
+      <mesh
+        visible={false}
+        position={center}
+        scale={[size.x / 2, TARGET_HEIGHT, size.z / 2]}
+        onPointerOver={(event) => {
+          event.stopPropagation()
+          enter()
+        }}
+        onPointerOut={leave}
+        onClick={(event) => {
+          event.stopPropagation()
+          if (event.delta <= DRAG_LIMIT) navigate(island.path)
+        }}
+      >
+        <cylinderGeometry args={[1, 1, 1, 16]} />
+      </mesh>
+
+      <Html position={labelPosition} center zIndexRange={[10, 0]}>
+        <div ref={label}>
+          {/* The menu offers the same links, so keep these out of the tab order. */}
+          <button
+            type="button"
+            tabIndex={-1}
+            data-hovered={hovered}
+            onPointerEnter={enter}
+            onPointerLeave={leave}
+            onClick={() => navigate(island.path)}
+            className="cursor-pointer rounded-lg bg-paper px-3 py-1 text-lg font-bold whitespace-nowrap shadow-[0_3px_0_var(--color-ink)] transition-colors data-[hovered=true]:bg-ink data-[hovered=true]:text-paper"
+          >
+            {island.label}
+          </button>
+        </div>
+      </Html>
+    </>
+  )
+}

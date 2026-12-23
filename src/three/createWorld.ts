@@ -1,0 +1,150 @@
+import {
+  Box3, CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3,
+  type Group, type Object3D, type Texture,
+} from 'three/webgpu'
+import { createWater } from './water'
+
+type Tick = (t: number) => void
+
+function shadowTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 64
+  const context = canvas.getContext('2d')!
+  const gradient = context.createRadialGradient(32, 32, 2, 32, 32, 32)
+  gradient.addColorStop(0, 'rgba(8,50,96,.42)')
+  gradient.addColorStop(1, 'rgba(8,50,96,0)')
+  context.fillStyle = gradient
+  context.fillRect(0, 0, 64, 64)
+  return new CanvasTexture(canvas)
+}
+
+/**
+ * Copies the loaded model and adds the motion from web/visor_fuente.js.
+ * Works on a copy so the model in the loader cache keeps its original pose.
+ */
+export function createWorld(model: Group) {
+  const root = model.clone(true)
+  root.updateMatrixWorld(true)
+  const ticks: Tick[] = []
+
+  const find = (name: string) => {
+    const object = root.getObjectByName(name)
+    if (!object) throw new Error(`Missing object in the model: ${name}`)
+    return object
+  }
+
+  /** Runs `setup` for each top-level object whose name starts with `prefix`. */
+  const each = (prefix: string, setup: (object: Object3D, index: number) => Tick) => {
+    // Copy the list first: shadows are added to the root while this runs.
+    const matches = root.children.filter((child) => child.name.startsWith(prefix))
+    matches.forEach((object, index) => ticks.push(setup(object, index)))
+  }
+
+  root.traverse((object) => {
+    if (object instanceof Mesh && object.material.map) object.material.map.anisotropy = 8
+  })
+
+  const sea = find('mar') as Mesh
+  const water = createWater((sea.material as MeshBasicMaterial).map as Texture)
+  sea.material = water.material
+  ticks.push(water.setTime)
+
+  const shadowMaterial = new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false })
+  const shadowGeometry = new PlaneGeometry(1, 1)
+  const addShadow = (width: number, depth: number, object: Object3D): (() => void) => {
+    const shadow = new Mesh(shadowGeometry, shadowMaterial)
+    shadow.rotation.x = -Math.PI / 2
+    shadow.scale.set(width * 1.25, depth * 1.5, 1)
+    root.add(shadow)
+    return () => {
+      const { x, y, z } = object.position
+      shadow.position.set(x + y * 0.5, 0.03, z - y * 0.5)
+    }
+  }
+
+  each('velero', (o, i) => {
+    const p = o.position.clone()
+    const r = o.rotation.clone()
+    return (t) => {
+      o.position.y = p.y + Math.sin(t * 1.3 + i * 2) * 0.025
+      o.rotation.z = r.z + Math.sin(t + i) * 0.05
+      o.rotation.x = r.x + Math.sin(t * 0.8 + i) * 0.04
+    }
+  })
+  each('nube', (o, i) => {
+    const p = o.position.clone()
+    const size = new Box3().setFromObject(o).getSize(new Vector3())
+    const moveShadow = addShadow(size.x, size.z, o)
+    return (t) => {
+      o.position.x = p.x + Math.sin(t * 0.06 + i * 1.7) * 1.3
+      o.position.y = p.y + 2.1 + Math.sin(t * 0.3 + i) * 0.08
+      moveShadow()
+    }
+  })
+  each('humo', (o) => {
+    const s = o.scale.clone()
+    return (t) => {
+      const k = 1 + Math.sin(t * 1.1) * 0.03
+      o.scale.set(s.x * k, s.y * (1 + Math.sin(t * 0.9) * 0.035), s.z * k)
+      o.rotation.y = Math.sin(t * 0.3) * 0.08
+    }
+  })
+  each('globo', (o) => {
+    const p = o.position.clone()
+    const moveShadow = addShadow(1.5, 1.5, o)
+    return (t) => {
+      o.position.y = p.y + Math.sin(t * 0.6) * 0.18
+      o.position.x = p.x + Math.sin(t * 0.23) * 0.35
+      o.rotation.y = t * 0.08
+      moveShadow()
+    }
+  })
+  each('gaviota', (o, i) => {
+    const p = o.position.clone()
+    const r = o.rotation.clone()
+    return (t) => {
+      o.position.y = p.y + 0.35 + Math.sin(t * 1.5 + i * 1.3) * 0.09
+      o.position.x = p.x + Math.sin(t * 0.4 + i) * 0.3
+      o.rotation.z = r.z + Math.sin(t * 1.1 + i) * 0.14
+    }
+  })
+  each('avion', (o) => {
+    const y = o.position.y
+    return (t) => {
+      o.position.y = y + Math.sin(t * 1.2) * 0.07
+      o.rotation.z = Math.sin(t * 0.9) * 0.06
+    }
+  })
+  each('contenedor', (o) => (t) => {
+    o.rotation.y = Math.sin(t * 0.7) * 0.12
+  })
+  each('gato', (o) => (t) => {
+    const k = Math.sin(t * 1.4)
+    o.scale.set(1 + k * 0.004, 1 + k * 0.016, 1 + k * 0.006)
+  })
+  each('espuma', (o, i) => {
+    const p = o.position.clone()
+    const center = new Box3().setFromObject(o).getCenter(new Vector3())
+    return (t) => {
+      const k = 1 + Math.sin(t * 0.8 + i) * 0.008
+      o.scale.set(k, 1, k)
+      o.position.x = p.x + center.x * (1 - k)
+      o.position.z = p.z + center.z * (1 - k)
+    }
+  })
+
+  const arm = find('robot_brazo_saludo')
+  const armZ = arm.rotation.z
+  const head = find('robot_cabeza')
+  const headRotation = head.rotation.clone()
+  ticks.push((t) => {
+    arm.rotation.z = armZ + Math.max(0, Math.sin(t * 0.7)) * Math.sin(t * 7) * 0.16
+    head.rotation.y = headRotation.y + Math.sin(t * 0.7) * 0.12
+    head.rotation.z = headRotation.z + Math.sin(t * 1.1) * 0.05
+  })
+
+  const update: Tick = (t) => ticks.forEach((tick) => tick(t))
+  update(0)
+
+  return { root, find, update }
+}
