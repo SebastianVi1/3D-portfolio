@@ -49,6 +49,7 @@ A single-page portfolio. A 3D world of six islands is the navigation, and each i
 - React stays on 19.3.x, because React Three Fiber 9 requires a version below 19.4.
 - The world's lighting is baked and its materials are unlit. Only the glass bottle and the characters react to light, through the environment map in `RoomLight.tsx`.
 - `createWorld.ts` animates objects by the prefix of their Blender name (`velero`, `nube`, `gaviota`...). Renaming them in Blender stops the motion without an error.
+- Gulls fly in circles set by object name in `gulls.ts`. A new `gaviota*` object needs an entry there, or the world fails to load.
 - Every animation needs a still version for `useReducedMotion`.
 - Clicks and hover use one invisible cylinder per island (`IslandTarget.tsx`), sized from its foam ring. The `isla_*` meshes have stray vertices, so do not measure those.
 

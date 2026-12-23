@@ -2,6 +2,7 @@ import {
   Box3, CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3,
   type Group, type Object3D, type Texture,
 } from 'three/webgpu'
+import { createGull } from './gulls'
 import { createWater } from './water'
 
 type Tick = (t: number) => void
@@ -101,12 +102,11 @@ export function createWorld(model: Group) {
     }
   })
   each('gaviota', (o, i) => {
-    const p = o.position.clone()
-    const r = o.rotation.clone()
+    const fly = createGull(o as Mesh, i)
+    const moveShadow = addShadow(0.6, 0.45, o)
     return (t) => {
-      o.position.y = p.y + 0.35 + Math.sin(t * 1.5 + i * 1.3) * 0.09
-      o.position.x = p.x + Math.sin(t * 0.4 + i) * 0.3
-      o.rotation.z = r.z + Math.sin(t * 1.1 + i) * 0.14
+      fly(t)
+      moveShadow()
     }
   })
   each('avion', (o) => {
