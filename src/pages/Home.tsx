@@ -8,12 +8,15 @@ import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
 import { usePageTitle } from '../usePageTitle'
 
-/** The introduction of the lighthouse keeper, and then the map. The card with the name and the CV is always there. */
+/** The introduction of the lighthouse keeper, and then the map with the card. */
 export function Home() {
   const heading = useRef<HTMLHeadingElement>(null)
   const { dialog, told, total, done, talking } = useDialog(HOME_PATH)
   const inTheSky = useSceneStore((state) => state.opening === 'name')
   const setOpening = useSceneStore((state) => state.setOpening)
+  // The card comes with the map. Whoever skips the opening while the world loads also gets it, to read meanwhile.
+  const loading = useSceneStore((state) => state.status === 'loading')
+  const showsCard = done || (loading && !inTheSky)
   const setTold = useSceneStore((state) => state.setTold)
   usePageTitle(`${profile.name} | ${profile.role}`)
 
@@ -38,22 +41,20 @@ export function Home() {
 
   return (
     <main id="contenido">
+      {!showsCard && <h1 className="sr-only">{profile.name}</h1>}
       {inTheSky && (
-        <>
-          <h1 className="sr-only">{profile.name}</h1>
-          <button
-            type="button"
-            onClick={() => setOpening('dive')}
-            className="absolute bottom-8 left-1/2 z-20 min-h-11 -translate-x-1/2 cursor-pointer rounded-full bg-paper px-6 font-display text-lg font-bold hover:bg-sand short:bottom-4"
-          >
-            Saltar
-          </button>
-        </>
+        <button
+          type="button"
+          onClick={() => setOpening('dive')}
+          className="absolute bottom-8 left-1/2 z-20 min-h-11 -translate-x-1/2 cursor-pointer rounded-full bg-paper px-6 font-display text-lg font-bold hover:bg-sand short:bottom-4"
+        >
+          Saltar
+        </button>
       )}
 
       <div
-        inert={inTheSky}
-        className={`${inTheSky ? 'opacity-0' : ''} transition-opacity duration-700 ${done ? '' : 'short:hidden'} absolute inset-x-3 bottom-3 z-20 rounded-3xl bg-paper p-5 shadow-[0_5px_0_var(--color-ink)] side:inset-x-0 side:bottom-5 side:mx-auto side:flex side:w-fit side:max-w-[min(1120px,calc(100%-40px))] side:items-center side:gap-8 side:px-7 side:py-4`}
+        inert={!showsCard}
+        className={`${showsCard ? '' : 'opacity-0'} transition-opacity duration-700 absolute inset-x-3 bottom-3 z-20 rounded-3xl bg-paper p-5 shadow-[0_5px_0_var(--color-ink)] side:inset-x-0 side:bottom-5 side:mx-auto side:flex side:w-fit side:max-w-[min(1120px,calc(100%-40px))] side:items-center side:gap-8 side:px-7 side:py-4`}
       >
         <div className="side:shrink-0">
           <h1 ref={heading} tabIndex={-1} className="text-3xl font-extrabold">
@@ -61,8 +62,7 @@ export function Home() {
           </h1>
           <p className="font-display text-lg leading-tight font-semibold text-sea">{profile.role}</p>
         </div>
-        {/* On phones the keeper needs this room, and tells the same. */}
-        <p className={`${done ? '' : 'hidden side:block'} mt-2 text-[15px] leading-snug side:mt-0 side:max-lg:hidden`}>{profile.summary}</p>
+        <p className="mt-2 text-[15px] leading-snug side:mt-0 side:max-lg:hidden">{profile.summary}</p>
         <div className="mt-4 flex flex-wrap gap-3 side:mt-0 side:shrink-0 side:flex-nowrap">
           <Link to="/proyectos" className={primaryButton}>
             Ver proyectos

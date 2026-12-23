@@ -42,7 +42,7 @@ A single-page portfolio. A 3D world of six islands is the navigation, and each i
 
 **The bubble is HTML, but the scene moves it.** `CameraRig` projects the character's head and calls `placeBubble` in `src/bubblePosition.ts`. That module and `useDialog` must not import Three.js, because the page loads them before the 3D code.
 
-**The home page opens with a scene in the sky.** `opening` in the store goes from `name` (clouds form the name and a plane breaks them, far above the islands) to `dive` (the camera flies down to the lighthouse keeper) to `done`. It starts as `done` on other routes and with reduced motion. The times are in `src/three/openingScript.ts`, `cloudName.ts` makes the letters from the site's font and places every ball as a function of time, and `CameraRig` moves the camera. The menu and the home card are hidden and `inert` during `name`.
+**The home page opens with a scene in the sky.** `opening` in the store goes from `name` (clouds form the name and a plane breaks them, far above the islands) to `dive` (the camera flies down to the lighthouse keeper) to `done`. It starts as `done` on other routes and with reduced motion. The times are in `src/three/openingScript.ts`, `cloudName.ts` makes the letters from the site's font and places every ball as a function of time, and `CameraRig` moves the camera. The menu is hidden and `inert` during `name`, and the home card until the introduction ends.
 
 **Layout and camera are coupled.** `src/layout.ts` tells `CameraRig` how much of the screen the sheet and the bubble take, so the island is centred in the free part. Keep it in step with the `side` and `short` variants in `src/index.css` and the panel sizes in `Panel.tsx` and `Home.tsx`.
 
