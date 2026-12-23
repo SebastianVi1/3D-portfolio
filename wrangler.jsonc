@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "3d-portfolio",
+  "compatibility_date": "2026-12-08",
+  // Static site: Workers serves ./dist. Pages such as /proyectos are handled in the browser.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

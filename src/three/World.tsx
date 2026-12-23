@@ -1,19 +1,31 @@
-import { useGLTF } from '@react-three/drei'
+import { PerformanceMonitor } from '@react-three/drei/core/PerformanceMonitor'
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { Suspense, use, useMemo, useRef } from 'react'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Box3, Vector3 } from 'three/webgpu'
 import { islands } from '../content/islands'
+import { modelFile } from '../downloadModel'
+import { useSceneStore } from '../store/scene'
 import { CameraRig } from './CameraRig'
+import { Character } from './Character'
 import { createWorld } from './createWorld'
 import { IslandTarget } from './IslandTarget'
 import { useReducedMotion } from './useReducedMotion'
 
-const MODEL_URL = '/models/archipielago.glb'
+const model = modelFile.then((file) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file, ''))
+model.catch(() => {})
 
-export function World() {
-  const { scene } = useGLTF(MODEL_URL)
+interface Props {
+  /** Called with a value from 0 to 1 when the frame rate calls for more or less detail. */
+  onQualityChange: (quality: number) => void
+}
+
+export function World({ onQualityChange }: Props) {
+  const { scene } = use(model)
   const reducedMotion = useReducedMotion()
   const elapsed = useRef(0)
+  const frames = useRef(0)
 
   const { root, update, places } = useMemo(() => {
     const world = createWorld(scene)
@@ -23,12 +35,14 @@ export function World() {
       places: islands.map((island) => ({
         island,
         anchor: world.find(island.anchor).getWorldPosition(new Vector3()),
-        bounds: new Box3().setFromObject(world.find(island.ground)),
+        bounds: new Box3().setFromObject(world.find(island.shore)),
       })),
     }
   }, [scene])
 
   useFrame((_, delta) => {
+    // The first frame compiles the shaders, so reveal the world on the one after it.
+    if (frames.current < 2 && ++frames.current === 2) useSceneStore.getState().setStatus('ready')
     if (reducedMotion) return
     // Cap the step so nothing jumps after the tab was in the background.
     elapsed.current += Math.min(delta, 0.1)
@@ -37,13 +51,18 @@ export function World() {
 
   return (
     <>
+      <PerformanceMonitor factor={1} step={0.25} flipflops={3} onChange={({ factor }) => onQualityChange(factor)} />
       <primitive object={root} />
       {places.map(({ island, anchor, bounds }) => (
         <IslandTarget key={island.path} island={island} anchor={anchor} bounds={bounds} />
+      ))}
+      {islands.map((island) => (
+        // Each character shows up when its own file is ready, without holding back the world.
+        <Suspense key={island.path} fallback={null}>
+          <Character island={island} reducedMotion={reducedMotion} />
+        </Suspense>
       ))}
       <CameraRig places={places} reducedMotion={reducedMotion} />
     </>
   )
 }
-
-useGLTF.preload(MODEL_URL)

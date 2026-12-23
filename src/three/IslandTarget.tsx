@@ -1,4 +1,6 @@
-import { Html, useCursor, type CameraControlsImpl } from '@react-three/drei'
+import type { CameraControlsImpl } from '@react-three/drei/core/CameraControls'
+import { Html } from '@react-three/drei/web/Html'
+import { useCursor } from '@react-three/drei/web/useCursor'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -72,7 +74,8 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
         <cylinderGeometry args={[1, 1, 1, 16]} />
       </mesh>
 
-      <Html position={labelPosition} center zIndexRange={[10, 0]}>
+      {/* Only the button takes the pointer, so a hidden label does not block the island behind it. */}
+      <Html position={labelPosition} center zIndexRange={[10, 0]} wrapperClass="pointer-events-none">
         <div ref={label} aria-hidden>
           {/* The menu offers the same links, so keep these out of the tab order. */}
           <button
@@ -82,7 +85,7 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
             onPointerEnter={enter}
             onPointerLeave={leave}
             onClick={() => navigate(island.path)}
-            className="cursor-pointer rounded-lg bg-paper px-3 pt-1 pb-0.5 font-display text-xl font-bold whitespace-nowrap shadow-[0_3px_0_var(--color-ink)] transition-colors data-[hovered=true]:bg-ink data-[hovered=true]:text-paper"
+            className="pointer-events-auto cursor-pointer rounded-lg bg-paper px-3 pt-1 pb-0.5 font-display text-xl font-bold whitespace-nowrap shadow-[0_3px_0_var(--color-ink)] transition-colors data-[hovered=true]:bg-ink data-[hovered=true]:text-paper"
           >
             {island.label}
           </button>

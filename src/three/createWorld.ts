@@ -6,7 +6,8 @@ import { createWater } from './water'
 
 type Tick = (t: number) => void
 
-function shadowTexture() {
+/** A soft round shadow, for objects that are not in the baked lighting. */
+export function shadowTexture() {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 64
   const context = canvas.getContext('2d')!

@@ -1,4 +1,4 @@
-import { CameraControls } from '@react-three/drei'
+import { CameraControls } from '@react-three/drei/core/CameraControls'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, type ComponentRef } from 'react'
 import { useLocation } from 'react-router'
@@ -9,7 +9,7 @@ import { coveredArea } from '../layout'
 const HOME_POSITION = new Vector3(0, 18, 13.5)
 const HOME_TARGET = new Vector3(0, 0.3, 0)
 /** Narrow screens need a wider lens and more distance to fit the islands. */
-const PORTRAIT_FOV = 66
+const PORTRAIT_FOV = 70
 const PORTRAIT_DISTANCE = 1.5
 /** The page content takes up room, so step back a little. */
 const PANEL_DISTANCE = 1.25

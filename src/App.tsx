@@ -1,10 +1,8 @@
-import { lazy, Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import { Background } from './components/Background'
 import { islands } from './content/islands'
 import { cvs } from './content/profile'
 import { useSceneStore } from './store/scene'
-
-const Scene = lazy(() => import('./three/Scene'))
 
 const menuItem =
   'flex min-h-10 items-center justify-center rounded-full bg-paper px-2 font-display text-[15px] font-bold hover:bg-sand side:px-4 side:text-base short:min-h-9 short:px-2.5 short:text-sm'
@@ -43,11 +41,7 @@ export function App() {
       <Outlet />
 
       {/* After the content in the page order, so the text comes first for keyboards and screen readers. */}
-      <div className="absolute inset-0">
-        <Suspense fallback={null}>
-          <Scene />
-        </Suspense>
-      </div>
+      <Background />
 
       {import.meta.env.DEV && (
         <p className="absolute top-28 left-4 z-20 rounded bg-ink px-2 py-1 font-mono text-xs text-paper">

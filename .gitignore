@@ -23,10 +23,11 @@ dist-ssr
 *.sln
 *.sw?
 
-# 3D source files: the site only needs public/models/archipielago.glb
+# 3D source files: the site only needs the files in public/models
 /*.blend
 /archipielago_render.png
 /web/
+/src/assets/personajes-3d/
 
 # Local agent skills
 /.agents/
