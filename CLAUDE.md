@@ -15,7 +15,7 @@ bun run preview      # serve dist/
 bun run personajes   # rebuild public/models/personajes from the Blender exports
 ```
 
-There is no test suite. Check visual changes in a browser on both graphics backends: open the site normally for WebGPU, and with `?renderer=webgl` for the WebGL 2 fallback. In development a badge shows the backend in use.
+There is no test suite. Check visual changes in a browser on both graphics backends: open the site normally for WebGPU, and with `?renderer=webgl` for the WebGL 2 fallback. In development the browser console says which backend is in use.
 
 The build prints `IMPORT_IS_UNDEFINED WebGLRenderer` from React Three Fiber. It is expected and harmless. In development, drei's `Html` logs a "synchronously unmount" error and Fiber logs a `THREE.Clock` deprecation; both are known.
 
@@ -29,7 +29,7 @@ The build prints `IMPORT_IS_UNDEFINED WebGLRenderer` from React Three Fiber. It 
 
 A single-page portfolio. A 3D world of six islands is the navigation, and each island is a route. The page text is normal HTML over the canvas, so the site stays usable without 3D.
 
-**The URL is the only source of the active page.** `CameraRig` and `Character` read it with `useLocation`. The Zustand store (`src/store/scene.ts`) holds load status, download progress, backend, the hovered island, the island the camera has reached, and how far each dialog has got.
+**The URL is the only source of the active page.** `CameraRig` and `Character` read it with `useLocation`. The Zustand store (`src/store/scene.ts`) holds load status, download progress, the hovered island, the island the camera has reached, and how far each dialog has got.
 
 **`src/content/islands.ts` ties everything together**: route path, menu label, camera view and character, plus names of objects inside `archipielago.glb` (`anchor`, `shore`). The route paths are repeated in `src/main.tsx` and must match. The other files in `src/content/` hold the page copy.
 

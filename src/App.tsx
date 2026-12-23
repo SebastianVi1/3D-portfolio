@@ -9,7 +9,6 @@ const menuItem =
   'flex min-h-10 items-center justify-center rounded-full bg-paper px-2 font-display text-[15px] font-bold hover:bg-sand side:px-4 side:text-base short:min-h-9 short:px-2.5 short:text-sm'
 
 export function App() {
-  const backend = useSceneStore((state) => state.backend)
   const inTheSky = useSceneStore((state) => state.opening === 'name')
   const setOpening = useSceneStore((state) => state.setOpening)
   const { pathname } = useLocation()
@@ -54,12 +53,6 @@ export function App() {
 
       {/* After the content in the page order, so the text comes first for keyboards and screen readers. */}
       <Background />
-
-      {import.meta.env.DEV && (
-        <p className="absolute top-28 left-4 z-20 rounded bg-ink px-2 py-1 font-mono text-xs text-paper">
-          {backend ?? 'starting'}
-        </p>
-      )}
     </div>
   )
 }

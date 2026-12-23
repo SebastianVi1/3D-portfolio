@@ -14,7 +14,7 @@ const forceWebGL = new URLSearchParams(window.location.search).get('renderer') =
 const MAX_PIXEL_RATIO = Math.min(window.devicePixelRatio, 2)
 
 async function createRenderer(props: unknown) {
-  const { setBackend, setStatus } = useSceneStore.getState()
+  const { setStatus } = useSceneStore.getState()
   try {
     const renderer = new WebGPURenderer({ ...(props as RendererOptions), forceWebGL })
     await renderer.init()
@@ -24,7 +24,7 @@ async function createRenderer(props: unknown) {
       // "destroyed" is the normal end of a renderer that was removed from the page.
       if (info.reason !== 'destroyed') setStatus('failed')
     }
-    setBackend('isWebGPUBackend' in renderer.backend ? 'webgpu' : 'webgl')
+    if (import.meta.env.DEV) console.info('Graphics backend:', 'isWebGPUBackend' in renderer.backend ? 'webgpu' : 'webgl')
     return renderer
   } catch (error) {
     // Fiber does not pass this error to an error boundary.
