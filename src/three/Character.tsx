@@ -9,6 +9,7 @@ import {
 } from 'three/webgpu'
 import type { Island } from '../content/islands'
 import { useSceneStore } from '../store/scene'
+import { FLIGHT_SECONDS } from './CameraRig'
 import { shadowTexture } from './createWorld'
 
 /** The models are 2.1 to 2.4 units tall. This makes them about as tall as the houses. */
@@ -17,7 +18,8 @@ const SCALE = 0.26
 const SPEED = 0.26
 /** Largest angle of a leg, forwards and backwards. */
 const STRIDE = 0.55
-/** Long enough to cover the camera flight and a couple of waves after it. */
+/** The character turns around as the camera comes to rest, so the visitor sees it happen. */
+const GREETING_DELAY_MS = FLIGHT_SECONDS * 1000 * 0.7
 const GREETING_MS = 6000
 const FADE_SECONDS = 0.3
 const APPEAR_SECONDS = 0.5
@@ -49,20 +51,25 @@ function loadCharacter(name: string) {
   return model
 }
 
-/** True for a few seconds after the visitor opens the island's page, or picks it again. */
+/** True for a few seconds once the camera reaches the island, also when the visitor picks its page again. */
 function useArrival(path: string) {
   const { pathname, key } = useLocation()
   const here = pathname === path
-  // The visit that already got its greeting.
-  const [greeted, setGreeted] = useState<string | null>(null)
+  const [greetedVisit, setGreetedVisit] = useState<string | null>(null)
 
   useEffect(() => {
     if (!here) return
-    const timer = setTimeout(() => setGreeted(key), GREETING_MS)
-    return () => clearTimeout(timer)
+    // The first page opens without a camera flight.
+    const delay = key === 'default' ? 0 : GREETING_DELAY_MS
+    const start = setTimeout(() => setGreetedVisit(key), delay)
+    const end = setTimeout(() => setGreetedVisit(null), delay + GREETING_MS)
+    return () => {
+      clearTimeout(start)
+      clearTimeout(end)
+    }
   }, [here, key])
 
-  return here && greeted !== key
+  return here && greetedVisit === key
 }
 
 interface Props {

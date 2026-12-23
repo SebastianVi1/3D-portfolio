@@ -14,7 +14,7 @@ const PORTRAIT_DISTANCE = 1.5
 /** The page content takes up room, so step back a little. */
 const PANEL_DISTANCE = 1.25
 const HOME_DISTANCE = 1.15
-const FLIGHT_SECONDS = 1.6
+export const FLIGHT_SECONDS = 1.6
 /** Radians per second that the world turns on the home page until the visitor takes over. */
 const IDLE_SPIN = 0.0367
 
