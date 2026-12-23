@@ -12,6 +12,8 @@ import { usePageTitle } from '../usePageTitle'
 export function Home() {
   const heading = useRef<HTMLHeadingElement>(null)
   const { dialog, told, total, done, talking } = useDialog(HOME_PATH)
+  const inTheSky = useSceneStore((state) => state.opening === 'name')
+  const setOpening = useSceneStore((state) => state.setOpening)
   const setTold = useSceneStore((state) => state.setTold)
   usePageTitle(`${profile.name} | ${profile.role}`)
 
@@ -20,11 +22,13 @@ export function Home() {
   useEffect(() => {
     if (done) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setTold(HOME_PATH, Infinity)
+      if (event.key !== 'Escape') return
+      if (inTheSky) setOpening('dive')
+      else setTold(HOME_PATH, Infinity)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [done, setTold])
+  }, [done, inTheSky, setOpening, setTold])
 
   // At the end of the introduction, the bubble takes the focused button with it.
   useEffect(() => {
@@ -34,8 +38,22 @@ export function Home() {
 
   return (
     <main id="contenido">
+      {inTheSky && (
+        <>
+          <h1 className="sr-only">{profile.name}</h1>
+          <button
+            type="button"
+            onClick={() => setOpening('dive')}
+            className="absolute bottom-8 left-1/2 z-20 min-h-11 -translate-x-1/2 cursor-pointer rounded-full bg-paper px-6 font-display text-lg font-bold hover:bg-sand short:bottom-4"
+          >
+            Saltar
+          </button>
+        </>
+      )}
+
       <div
-        className={`${done ? '' : 'short:hidden'} absolute inset-x-3 bottom-3 z-20 rounded-3xl bg-paper p-5 shadow-[0_5px_0_var(--color-ink)] side:inset-x-0 side:bottom-5 side:mx-auto side:flex side:w-fit side:max-w-[min(1120px,calc(100%-40px))] side:items-center side:gap-8 side:px-7 side:py-4`}
+        inert={inTheSky}
+        className={`${inTheSky ? 'opacity-0' : ''} transition-opacity duration-700 ${done ? '' : 'short:hidden'} absolute inset-x-3 bottom-3 z-20 rounded-3xl bg-paper p-5 shadow-[0_5px_0_var(--color-ink)] side:inset-x-0 side:bottom-5 side:mx-auto side:flex side:w-fit side:max-w-[min(1120px,calc(100%-40px))] side:items-center side:gap-8 side:px-7 side:py-4`}
       >
         <div className="side:shrink-0">
           <h1 ref={heading} tabIndex={-1} className="text-3xl font-extrabold">

@@ -1,6 +1,7 @@
-import { NavLink, Outlet } from 'react-router'
+import { useEffect } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { Background } from './components/Background'
-import { islands } from './content/islands'
+import { HOME_PATH, islands } from './content/islands'
 import { cvs } from './content/profile'
 import { useSceneStore } from './store/scene'
 
@@ -9,6 +10,14 @@ const menuItem =
 
 export function App() {
   const backend = useSceneStore((state) => state.backend)
+  const inTheSky = useSceneStore((state) => state.opening === 'name')
+  const setOpening = useSceneStore((state) => state.setOpening)
+  const { pathname } = useLocation()
+
+  // The opening scene belongs to the home page.
+  useEffect(() => {
+    if (pathname !== HOME_PATH) setOpening('done')
+  }, [pathname, setOpening])
 
   return (
     <div className="relative h-full overflow-hidden">
@@ -19,7 +28,10 @@ export function App() {
         Saltar al contenido
       </a>
 
-      <header className="absolute inset-x-0 top-0 z-20 p-2 side:right-auto side:max-w-[calc(100%-min(500px,50vw))] side:p-4 short:p-2">
+      <header
+        inert={inTheSky}
+        className={`${inTheSky ? 'opacity-0' : ''} transition-opacity duration-700 absolute inset-x-0 top-0 z-20 p-2 side:right-auto side:max-w-[calc(100%-min(500px,50vw))] side:p-4 short:p-2`}
+      >
         <nav aria-label="Principal">
           <ul className="grid grid-cols-4 gap-1.5 side:flex side:flex-wrap side:gap-2 short:gap-1.5">
             {islands.map(({ path, label }) => (

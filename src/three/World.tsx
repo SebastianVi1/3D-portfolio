@@ -11,6 +11,7 @@ import { CameraRig } from './CameraRig'
 import { Character } from './Character'
 import { createWorld } from './createWorld'
 import { IslandTarget } from './IslandTarget'
+import { Opening } from './Opening'
 import { useReducedMotion } from '../useReducedMotion'
 
 const model = modelFile.then((file) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file, ''))
@@ -24,6 +25,7 @@ interface Props {
 export function World({ onQualityChange }: Props) {
   const { scene } = use(model)
   const reducedMotion = useReducedMotion()
+  const playsOpening = useSceneStore((state) => state.opening !== 'done')
   const elapsed = useRef(0)
   const frames = useRef(0)
 
@@ -62,6 +64,7 @@ export function World({ onQualityChange }: Props) {
           <Character island={island} reducedMotion={reducedMotion} />
         </Suspense>
       ))}
+      {playsOpening && <Opening />}
       <CameraRig reducedMotion={reducedMotion} />
     </>
   )

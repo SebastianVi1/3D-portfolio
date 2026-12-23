@@ -8,6 +8,7 @@ import { placeBubble } from '../bubblePosition'
 import { coveredArea } from '../layout'
 import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
+import { nameDistance, NAME_POSITION, OPENING_END } from './openingScript'
 import { spotOf } from './spots'
 
 const HOME_POSITION = new Vector3(0, 18, 13.5)
@@ -23,14 +24,17 @@ const PORTRAIT_DISTANCE = 1.5
 const PANEL_DISTANCE = 1.25
 const HOME_DISTANCE = 1.15
 export const FLIGHT_SECONDS = 1.6
-/** The site opens on the whole map for this share of a flight, before going down to the introduction. */
-const OPENING_PAUSE = 0.5
+/** The way down from the opening scene. */
+const DIVE_SECONDS = 2
+/** On the way down the camera turns to the islands this much faster than it moves. */
+const DIVE_TURN = 1.7
 /** Radians per second that the world turns on the home page until the visitor takes over. */
 const IDLE_SPIN = 0.0367
 
 interface Flight {
-  /** From 0 to 1. Below 0 the camera waits. */
+  /** From 0 to 1. */
   progress: number
+  dive: boolean
   lift: number
   fromPosition: Vector3
   fromTarget: Vector3
@@ -68,6 +72,10 @@ export function CameraRig({ reducedMotion }: Props) {
   const { done, sheetOpen } = useDialog(pathname)
   /** The home page shows the map once the introduction is over. */
   const onMap = pathname === HOME_PATH && done
+  const opening = useSceneStore((state) => state.opening)
+  const inTheSky = opening === 'name'
+  const setOpening = useSceneStore((state) => state.setOpening)
+  const nameTime = useRef(0)
   const setArrivedPath = useSceneStore((state) => state.setArrivedPath)
 
   useEffect(() => {
@@ -83,33 +91,38 @@ export function CameraRig({ reducedMotion }: Props) {
     const toTarget = targetOf(island)
     const mapOffset = HOME_POSITION.clone().sub(HOME_TARGET).multiplyScalar(portrait ? PORTRAIT_DISTANCE : HOME_DISTANCE)
     const offset = island ? new Vector3(...island.view).multiplyScalar(portrait ? PORTRAIT_DISTANCE : PANEL_DISTANCE) : mapOffset
-    const opening = !placed.current && island?.path === HOME_PATH && !reducedMotion
 
-    if (opening) {
+    // Start over the map, so its shaders are ready before the camera comes back from the opening scene.
+    if (!placed.current && island?.path === HOME_PATH && !reducedMotion) {
       placed.current = true
       void current.setLookAt(...HOME_TARGET.clone().add(mapOffset).toArray(), ...HOME_TARGET.toArray(), false)
     }
+
+    if (inTheSky) return
 
     if (!placed.current || reducedMotion) {
       placed.current = true
       flight.current = null
       void current.setLookAt(...toTarget.clone().add(offset).toArray(), ...toTarget.toArray(), false)
       setArrivedPath(island?.path ?? null)
+      setOpening('done')
       return
     }
     setArrivedPath(null)
     const fromPosition = current.getPosition(new Vector3())
     const fromTarget = current.getTarget(new Vector3())
+    const dive = fromPosition.y > NAME_POSITION.y / 2
     flight.current = {
-      progress: opening ? -OPENING_PAUSE : 0,
+      progress: 0,
+      dive,
       // Rise on long trips between islands so the camera clears the lighthouse and the volcano.
-      lift: Math.min(fromTarget.distanceTo(toTarget) * 0.25, 3),
+      lift: dive ? 0 : Math.min(fromTarget.distanceTo(toTarget) * 0.25, 3),
       fromPosition,
       fromTarget,
       offset,
       island,
     }
-  }, [pathname, key, onMap, portrait, reducedMotion, setArrivedPath])
+  }, [pathname, key, onMap, inTheSky, portrait, reducedMotion, setArrivedPath, setOpening])
 
   useEffect(() => {
     const current = controls.current
@@ -123,21 +136,32 @@ export function CameraRig({ reducedMotion }: Props) {
     return () => current.removeEventListener('controlstart', takeOver)
   }, [setArrivedPath])
 
-  useFrame((_, delta) => {
+  useFrame(({ camera, size }, delta) => {
     const current = controls.current
     if (!current) return
+    if (inTheSky && useSceneStore.getState().status === 'ready') {
+      nameTime.current += Math.min(delta, 0.1)
+      // Look up a little, and move in slowly.
+      const distance = nameDistance((camera as PerspectiveCamera).fov, size.width / size.height)
+      const back = distance * (1.06 - 0.06 * Math.min(1, nameTime.current / OPENING_END))
+      const { x, y, z } = NAME_POSITION
+      void current.setLookAt(x, y - back * 0.08, z + back, x, y, z, false)
+      return
+    }
     const trip = flight.current
     if (trip) {
-      trip.progress = Math.min(1, trip.progress + Math.min(delta, 0.1) / FLIGHT_SECONDS)
+      trip.progress = Math.min(1, trip.progress + Math.min(delta, 0.1) / (trip.dive ? DIVE_SECONDS : FLIGHT_SECONDS))
       const eased = MathUtils.smoothstep(trip.progress, 0, 1)
       const toTarget = targetOf(trip.island)
       const position = trip.fromPosition.clone().lerp(toTarget.clone().add(trip.offset), eased)
       position.y += Math.sin(Math.PI * eased) * trip.lift
-      const target = trip.fromTarget.clone().lerp(toTarget, eased)
+      const turned = trip.dive ? MathUtils.smoothstep(trip.progress * DIVE_TURN, 0, 1) : eased
+      const target = trip.fromTarget.clone().lerp(toTarget, turned)
       void current.setLookAt(...position.toArray(), ...target.toArray(), false)
       if (trip.progress === 1) {
         flight.current = null
         setArrivedPath(trip.island?.path ?? null)
+        setOpening('done')
       }
     } else if (idle.current && !reducedMotion && onMap) {
       void current.rotate(-IDLE_SPIN * delta, 0, false)
@@ -151,8 +175,8 @@ export function CameraRig({ reducedMotion }: Props) {
       sheetOpen,
       hasDialog: !done,
     })
-    const x = right / 2
-    const y = (bottom - top) / 2
+    const x = inTheSky ? 0 : right / 2
+    const y = inTheSky ? 0 : (bottom - top) / 2
     const current = shift.current
     const jump = reducedMotion || current.view === ''
     current.x = jump ? x : MathUtils.damp(current.x, x, 4, delta)
@@ -176,6 +200,6 @@ export function CameraRig({ reducedMotion }: Props) {
   })
 
   return (
-    <CameraControls ref={controls} makeDefault minDistance={4} maxDistance={34} minPolarAngle={0.35} maxPolarAngle={1.42} />
+    <CameraControls ref={controls} makeDefault enabled={opening === 'done'} minDistance={4} maxDistance={34} minPolarAngle={0.35} maxPolarAngle={1.42} />
   )
 }

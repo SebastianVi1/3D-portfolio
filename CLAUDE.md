@@ -42,6 +42,8 @@ A single-page portfolio. A 3D world of six islands is the navigation, and each i
 
 **The bubble is HTML, but the scene moves it.** `CameraRig` projects the character's head and calls `placeBubble` in `src/bubblePosition.ts`. That module and `useDialog` must not import Three.js, because the page loads them before the 3D code.
 
+**The home page opens with a scene in the sky.** `opening` in the store goes from `name` (clouds form the name and a plane breaks them, far above the islands) to `dive` (the camera flies down to the lighthouse keeper) to `done`. It starts as `done` on other routes and with reduced motion. The times are in `src/three/openingScript.ts`, `cloudName.ts` makes the letters from the site's font and places every ball as a function of time, and `CameraRig` moves the camera. The menu and the home card are hidden and `inert` during `name`.
+
 **Layout and camera are coupled.** `src/layout.ts` tells `CameraRig` how much of the screen the sheet and the bubble take, so the island is centred in the free part. Keep it in step with the `side` and `short` variants in `src/index.css` and the panel sizes in `Panel.tsx` and `Home.tsx`.
 
 **The camera flies to the character, not to the island.** `Character` writes its position to `src/three/spots.ts` and `CameraRig` follows it during the flight. Each `view` in `islands.ts` was chosen so that no palm, tree or nearby island hides the character anywhere on its walk. If you change a `view` or a `path`, check several points of the walk.
@@ -65,6 +67,7 @@ A single-page portfolio. A 3D world of six islands is the navigation, and each i
 
 ## Assets and hosting
 
+- `public/models/avioneta.glb` is modelled by `scripts/avioneta.py` (Blender) and compressed by `scripts/avioneta.ts`.
 - Blender files, `web/` (the original WebGL viewer that parts of `src/three` were ported from) and the reference render stay out of git. `public/models/archipielago.glb` is a copy of `web/archipielago.glb`.
 - `wrangler.jsonc` configures Cloudflare Workers static assets serving `dist/`, with every unknown path handled by the router in the browser.
 - `VITE_SITE_URL` in `.env` (committed, not a secret) is the public address. It is empty until the site has one, and link previews need it.

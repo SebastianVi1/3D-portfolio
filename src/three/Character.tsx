@@ -58,7 +58,8 @@ function useArrival(path: string, onMap: boolean) {
   const { pathname, key } = useLocation()
   // The end of the introduction counts as a new visit, so the character also waves goodbye.
   const visit = `${key} ${onMap}`
-  const here = pathname === path
+  const nameInTheSky = useSceneStore((state) => state.opening === 'name')
+  const here = pathname === path && !nameInTheSky
   const [greetedVisit, setGreetedVisit] = useState<string | null>(null)
 
   useEffect(() => {

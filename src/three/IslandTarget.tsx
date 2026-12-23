@@ -27,6 +27,7 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
   const { pathname } = useLocation()
   const introduced = useDialog(HOME_PATH).done
   const onMap = pathname === HOME_PATH && introduced
+  const arriving = useSceneStore((state) => state.opening !== 'done')
   const setTold = useSceneStore((state) => state.setTold)
   const hovered = useSceneStore((state) => state.hoveredPath === island.path)
   const setHoveredPath = useSceneStore((state) => state.setHoveredPath)
@@ -51,7 +52,7 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
     const zoom = (controls as CameraControlsImpl | null)?.distance ?? Infinity
     // The label of the island on screen would cover its character.
     const pointedAt = hovered && pathname !== island.path
-    const visible = onMap || pointedAt || zoom > OVERVIEW_DISTANCE
+    const visible = !arriving && (onMap || pointedAt || zoom > OVERVIEW_DISTANCE)
     label.current.style.visibility = visible ? 'visible' : 'hidden'
   })
 
