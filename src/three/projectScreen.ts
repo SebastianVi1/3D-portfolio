@@ -7,11 +7,13 @@ import { construx, projects } from '../content/projects'
 import { byNight } from './night'
 import { paint } from './paint'
 
-/** It stands on the round base in archipielago.glb, turned to the camera of the page. From here only a palm leaf covers a corner. */
+/** The round base in archipielago.glb. The screen is turned to the camera of the page. */
 const BASE = { x: 5.87, y: 0.4, z: 3.36 }
-const TURN = -0.55
+const TURN = -0.2
 /** Leans back a little, so it also reads from above on the map. */
 const LEAN = -0.12
+/** Of the whole screen with its legs. It is about as tall as the robot was, so it fits the island. */
+const SIZE = 0.66
 const WIDTH = 3.2
 const HEIGHT = 1.95
 const FRAME = 0.09
@@ -99,6 +101,8 @@ export function createProjectScreen() {
 
   /** Everything but the base, so it can fold into it. */
   const stand = new Group()
+  // Clear of the leaves of the palm beside it.
+  stand.position.set(0.14, 0, -0.16)
   root.add(stand)
 
   const dark = paint('#2c3050', '#171a30')
@@ -179,7 +183,7 @@ export function createProjectScreen() {
     const step = still ? 1 : delta / 0.6
     size = MathUtils.clamp(size + (folded ? -step : step), 0, 1)
     stand.visible = size > 0
-    stand.scale.setScalar(Math.max(MathUtils.smoothstep(size, 0, 1), 0.001))
+    stand.scale.setScalar(SIZE * Math.max(MathUtils.smoothstep(size, 0, 1), 0.001))
     change.value = Math.min(1, change.value + delta / 0.45)
   }
   return { root, show, load, update }

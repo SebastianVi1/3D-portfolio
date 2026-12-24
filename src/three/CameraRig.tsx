@@ -53,13 +53,13 @@ function mountainView(width: number, height: number) {
  * The view of the big screen of Proyectos, with Tuerca next to it. While Tuerca talks it is farther away, so the bubble
  * fits beside the screen, or under it on phones.
  */
-const SCREEN_ANGLE = { side: MathUtils.degToRad(-35), up: MathUtils.degToRad(22) }
+const SCREEN_ANGLE = { side: MathUtils.degToRad(-13), up: MathUtils.degToRad(22) }
 function screenView(width: number, height: number, talking: boolean) {
   const side = isSideLayout(width, height)
   const distance = side ? (talking ? 9.2 : 6.6) : talking ? 9.3 : 8.3
-  const right = side && talking ? 1.1 : 0.1
+  const right = side && talking ? 1.1 : 0.5
   return {
-    target: new Vector3(6.1 + Math.cos(SCREEN_ANGLE.side) * right, 1.85, 3.8 - Math.sin(SCREEN_ANGLE.side) * right),
+    target: new Vector3(6.1 + Math.cos(SCREEN_ANGLE.side) * right, 1.45, 3.8 - Math.sin(SCREEN_ANGLE.side) * right),
     offset: new Vector3().setFromSphericalCoords(distance, Math.PI / 2 - SCREEN_ANGLE.up, SCREEN_ANGLE.side),
   }
 }
