@@ -8,6 +8,7 @@ import { islands } from '../content/islands'
 import { modelFile } from '../downloadModel'
 import { useSceneStore } from '../store/scene'
 import { Badges } from './Badges'
+import { BigScreen } from './BigScreen'
 import { Bottle } from './Bottle'
 import { CameraRig } from './CameraRig'
 import { Cat } from './Cat'
@@ -75,6 +76,7 @@ export function World({ onQualityChange }: Props) {
       ))}
       <Bottle cork={cork} letter={letter} reducedMotion={reducedMotion} />
       <Cat pieces={cat} reducedMotion={reducedMotion} />
+      <BigScreen reducedMotion={reducedMotion} />
       <Flags pieces={flags} reducedMotion={reducedMotion} />
       <Lighthouse reducedMotion={reducedMotion} />
       <Badges world={root} reducedMotion={reducedMotion} />

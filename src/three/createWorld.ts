@@ -141,15 +141,8 @@ export function createWorld(model: Group) {
     }
   })
 
-  const arm = find('robot_brazo_saludo')
-  const armZ = arm.rotation.z
-  const head = find('robot_cabeza')
-  const headRotation = head.rotation.clone()
-  ticks.push((t) => {
-    arm.rotation.z = armZ + Math.max(0, Math.sin(t * 0.7)) * Math.sin(t * 7) * 0.16
-    head.rotation.y = headRotation.y + Math.sin(t * 0.7) * 0.12
-    head.rotation.z = headRotation.z + Math.sin(t * 1.1) * 0.05
-  })
+  // The big screen of `BigScreen` stands on the base of this robot.
+  find('robot_cuerpo').removeFromParent()
 
   // The bottle opens, so its cork and its letter need to move. `find` returns the baked island that holds them.
   const contactIsland = find('isla_contacto') as Mesh

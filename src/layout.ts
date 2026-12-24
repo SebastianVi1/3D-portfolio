@@ -6,6 +6,8 @@ interface Content {
   hasDialog: boolean
   /** The cat of Sobre mí shows a dream or is awake, so the island moves down to make room above it. */
   catActive?: boolean
+  /** The bubble goes next to the character, or under it on phones, instead of above. */
+  beside?: boolean
 }
 
 /** Matches the `side` variant in index.css. */
@@ -17,17 +19,18 @@ export function isSideLayout(width: number, height: number) {
  * Space that the page content takes over the 3D view, in pixels.
  * Keep in step with the `side` variant in index.css and the sizes in Panel.tsx and Home.tsx.
  */
-export function coveredArea(width: number, height: number, { isHome, sheetOpen, hasDialog, catActive }: Content) {
+export function coveredArea(width: number, height: number, { isHome, sheetOpen, hasDialog, catActive, beside }: Content) {
   if (isSideLayout(width, height)) {
     const talkTop = Math.min(250, height * 0.5)
     // The home card comes after the dialog.
     if (isHome && !hasDialog) return { right: 0, top: 70, bottom: 130 }
     return {
       right: sheetOpen ? Math.min(500, width * 0.5) : 0,
-      top: hasDialog ? talkTop : catActive ? height * 0.36 : 0,
+      top: beside ? 60 : hasDialog ? talkTop : catActive ? height * 0.36 : 0,
       bottom: 0,
     }
   }
+  if (hasDialog && beside) return { right: 0, top: 96, bottom: height * (sheetOpen ? 0.36 : 0.2) + 200 }
   if (hasDialog) return { right: 0, top: height * 0.43, bottom: height * (sheetOpen ? 0.36 : 0.2) }
   return { right: 0, top: catActive ? 96 + height * 0.14 : 96, bottom: isHome ? 270 : height * 0.56 }
 }

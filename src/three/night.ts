@@ -69,9 +69,6 @@ const lights: Record<string, Light[]> = {
   ],
   bake_proyectos: [
     { at: [5.87, 0.36, 3.36], box: [0.6, 0.05, 0.6], ...screen },
-    { at: [5.87, 1.55, 3.4], box: [0.6, 0.25, 0.4], ...screen },
-    { at: [5.87, 0.95, 3.6], box: [0.3, 0.2, 0.15], ...screen },
-    { at: [5.86, 2.06, 3.19], box: [0.12, 0.12, 0.12], paint: '#fdd40c', glow: '#ffd23c' },
   ],
 }
 

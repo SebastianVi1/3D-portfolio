@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, type ComponentRef } from 'react'
 import { useLocation } from 'react-router'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three/webgpu'
-import { EXPERIENCE_PATH, HOME_PATH, islands, type Island } from '../content/islands'
+import { EXPERIENCE_PATH, HOME_PATH, islands, PROJECTS_PATH, type Island } from '../content/islands'
 import { placeBubble, placeBubbleBelow } from '../bubblePosition'
 import { coveredArea, isSideLayout } from '../layout'
 import { useSceneStore } from '../store/scene'
@@ -46,6 +46,21 @@ function mountainView(width: number, height: number) {
   return {
     target: new Vector3(7, portrait ? 2 : 2.6, -2.4),
     offset: new Vector3().setFromSphericalCoords(distance, Math.PI / 2 - MOUNTAIN_ANGLE.up, MOUNTAIN_ANGLE.side),
+  }
+}
+
+/**
+ * The view of the big screen of Proyectos, with Tuerca next to it. While Tuerca talks it is farther away, so the bubble
+ * fits beside the screen, or under it on phones.
+ */
+const SCREEN_ANGLE = { side: MathUtils.degToRad(-35), up: MathUtils.degToRad(22) }
+function screenView(width: number, height: number, talking: boolean) {
+  const side = isSideLayout(width, height)
+  const distance = side ? (talking ? 9.2 : 6.6) : talking ? 9.3 : 8.3
+  const right = side && talking ? 1.1 : 0.1
+  return {
+    target: new Vector3(6.1 + Math.cos(SCREEN_ANGLE.side) * right, 1.85, 3.8 - Math.sin(SCREEN_ANGLE.side) * right),
+    offset: new Vector3().setFromSphericalCoords(distance, Math.PI / 2 - SCREEN_ANGLE.up, SCREEN_ANGLE.side),
   }
 }
 
@@ -96,6 +111,7 @@ export function CameraRig({ reducedMotion }: Props) {
   const onMountain = pathname === EXPERIENCE_PATH && (looking || done)
   /** The home page shows the map once the introduction is over. */
   const onMap = pathname === HOME_PATH && done
+  const atScreen = pathname === PROJECTS_PATH
   const opening = useSceneStore((state) => state.opening)
   const inTheSky = opening === 'name'
   const catActive = useSceneStore((state) => state.catActive)
@@ -115,10 +131,10 @@ export function CameraRig({ reducedMotion }: Props) {
     if (!current) return
     const island = onMap ? undefined : islands.find(({ path }) => path === pathname)
     const { width, height } = get().size
-    const mountain = onMountain ? mountainView(width, height) : undefined
-    const toTarget = mountain?.target ?? targetOf(island)
+    const fixed = onMountain ? mountainView(width, height) : atScreen ? screenView(width, height, !done) : undefined
+    const toTarget = fixed?.target ?? targetOf(island)
     const mapOffset = HOME_POSITION.clone().sub(HOME_TARGET).multiplyScalar(portrait ? PORTRAIT_DISTANCE : HOME_DISTANCE)
-    const offset = mountain ? mountain.offset : island ? new Vector3(...island.view).multiplyScalar(portrait ? PORTRAIT_DISTANCE : PANEL_DISTANCE) : mapOffset
+    const offset = fixed ? fixed.offset : island ? new Vector3(...island.view).multiplyScalar(portrait ? PORTRAIT_DISTANCE : PANEL_DISTANCE) : mapOffset
 
     // Start over the map, so its shaders are ready before the camera comes back from the opening scene.
     if (!placed.current && island?.path === HOME_PATH && !reducedMotion) {
@@ -127,7 +143,7 @@ export function CameraRig({ reducedMotion }: Props) {
     }
 
     if (inTheSky) return
-    const samePage = lastPath.current === pathname && pathname === EXPERIENCE_PATH
+    const samePage = lastPath.current === pathname && (onMountain || atScreen || pathname === EXPERIENCE_PATH)
     lastPath.current = pathname
 
     if (!placed.current || reducedMotion) {
@@ -154,9 +170,9 @@ export function CameraRig({ reducedMotion }: Props) {
       fromTarget,
       offset,
       island,
-      target: mountain?.target,
+      target: fixed?.target,
     }
-  }, [get, pathname, key, onMap, onMountain, inTheSky, portrait, reducedMotion, setArrivedPath, setOpening])
+  }, [get, pathname, key, onMap, onMountain, atScreen, done, inTheSky, portrait, reducedMotion, setArrivedPath, setOpening])
 
   useEffect(() => {
     const current = controls.current
@@ -209,6 +225,7 @@ export function CameraRig({ reducedMotion }: Props) {
       sheetOpen,
       hasDialog: !done && !looking,
       catActive,
+      beside: atScreen,
     })
     const x = inTheSky ? 0 : right / 2
     const y = inTheSky ? 0 : (bottom - top) / 2
@@ -228,8 +245,9 @@ export function CameraRig({ reducedMotion }: Props) {
     if ((done && !catActive && flagStory === null) || !island) return
     camera.updateMatrixWorld()
     head.copy(spotOf(island))
-    // The mountain is right behind Cima, and on a phone the bubble would hide its flags.
-    const below = flagStory !== null && !isSideLayout(size.width, size.height)
+    // On a phone the bubble would hide the flags behind Cima, or the screen next to Tuerca.
+    const side = isSideLayout(size.width, size.height)
+    const below = (flagStory !== null || atScreen) && !side
     if (!below) head.y += BUBBLE_HEIGHT
     head.project(camera)
     if (below) {
@@ -237,8 +255,8 @@ export function CameraRig({ reducedMotion }: Props) {
       return
     }
     const covered = coveredArea(size.width, size.height, { isHome: pathname === HOME_PATH, sheetOpen, hasDialog: !done })
-    // What Sebas says about the cat goes to his right, away from its face.
-    placeBubble(((head.x + 1) / 2) * size.width, ((1 - head.y) / 2) * size.height, size.width, size.height, covered, done ? 0.15 : 0.5)
+    // What Sebas says about the cat goes to his right, away from its face, and Tuerca's bubble away from the screen.
+    placeBubble(((head.x + 1) / 2) * size.width, ((1 - head.y) / 2) * size.height, size.width, size.height, covered, atScreen ? 0 : done ? 0.15 : 0.5)
   })
 
   return (

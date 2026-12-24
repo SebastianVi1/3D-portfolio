@@ -58,6 +58,8 @@ On an island page the beam stays on that island, and it turns freely on Inicio.
 
 **The flags on Experiencia land with each line of Cima.** `useDialog` calls it `looking`: the bubble waits, `CameraRig` shows the whole mountain (`mountainView`), `Flags.tsx` drops the flags of that line and then sets `climbed` in the store, which brings the camera back. A click or a key only sets `climbed`, in `Panel.tsx`, so the bubble never depends on an animation. A finished dialog keeps the mountain view, and a click on a flag shows its story from `src/content/flags.ts`, which has the same order as `PLACES` in `flagPieces.ts`. The mountain has no flags until then, also on the map. The flags are cut out of `isla_experiencia` by position, and the painted shadows of two of them are taken off the path there too, so check `flagPieces.ts` if the island changes. `mountainView` was measured so that nothing hides a flag on any screen. On phones the story goes under Cima, over the sheet.
 
+**The big screen on Proyectos shows the pictures of `projects.ts`.** `projectScreen.ts` builds it on the base of the robot of the model, whose body `createWorld.ts` removes, and draws each picture with its name on a canvas. `BigScreen.tsx` changes them. The page has its own view (`screenView` in `CameraRig`), and Tuerca's bubble goes beside the screen, or under Tuerca on phones (`beside` in `layout.ts`). The screen folds into its base on Experiencia, because it would hide the mountain. `src/assets/mapa.webp` still shows the robot.
+
 ## 3D constraints
 
 - `vite.config.ts` aliases `three` to `three/webgpu`, and the renderer is always `WebGPURenderer`. Import drei by deep path (`@react-three/drei/web/Html`), because its main index breaks with the alias.
