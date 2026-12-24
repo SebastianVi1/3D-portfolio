@@ -95,6 +95,8 @@ function createBadges(world: Object3D) {
     dummy.updateMatrix()
     bits.setMatrixAt(index, dummy.matrix)
   }
+  // Until the first eruption they have no size. Otherwise they would show as big balls in the middle of the map.
+  for (let i = 0; i < bits.count; i++) put(i, CRATER, 0)
 
   /** Where a badge is, `age` seconds after leaving the crater. */
   const positionAt = ({ top, land, order, hang }: Badge, age: number, target: Vector3) => {
