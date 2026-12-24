@@ -74,6 +74,7 @@ export function CameraRig({ reducedMotion }: Props) {
   const onMap = pathname === HOME_PATH && done
   const opening = useSceneStore((state) => state.opening)
   const inTheSky = opening === 'name'
+  const catActive = useSceneStore((state) => state.catActive)
   const setOpening = useSceneStore((state) => state.setOpening)
   const nameTime = useRef(0)
   const setArrivedPath = useSceneStore((state) => state.setArrivedPath)
@@ -174,6 +175,7 @@ export function CameraRig({ reducedMotion }: Props) {
       isHome: pathname === HOME_PATH,
       sheetOpen,
       hasDialog: !done,
+      catActive,
     })
     const x = inTheSky ? 0 : right / 2
     const y = inTheSky ? 0 : (bottom - top) / 2

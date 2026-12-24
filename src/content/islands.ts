@@ -20,6 +20,7 @@ export interface Island {
 }
 
 export const HOME_PATH = '/'
+export const ABOUT_PATH = '/sobre-mi'
 export const CONTACT_PATH = '/contacto'
 
 // The views are low and in front of the character, from a side where no palm or tree hides its walk.
@@ -33,7 +34,7 @@ export const islands: Island[] = [
     },
   },
   {
-    path: '/sobre-mi', label: 'Sobre mí', anchor: 'ancla_sobre_mi', shore: 'espuma_1_gato',
+    path: ABOUT_PATH, label: 'Sobre mí', anchor: 'ancla_sobre_mi', shore: 'espuma_1_gato',
     view: [-1.75, 2.3, 4.8],
     character: {
       model: 'sebas', ground: 0.3,

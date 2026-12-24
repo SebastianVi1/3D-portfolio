@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { catLines } from '../content/cat'
 import { HOME_PATH } from '../content/islands'
 
 /**
@@ -32,6 +33,14 @@ interface SceneState {
   /** The letter in the bottle of the contact island. */
   letter: Letter
   setLetter: (letter: Letter) => void
+  /** Clicks on the cat of Sobre mí in this round, from 0. Each one shows a line of content/cat.ts, and the last wakes it up. */
+  catStep: number
+  /** The dream of the last click is on screen, or the cat is awake. */
+  catActive: boolean
+  pokeCat: () => void
+  /** Ends the dream, or puts the cat back to sleep. */
+  calmCat: () => void
+  resetCat: () => void
   setStatus: (status: Status) => void
   setOpening: (opening: Opening) => void
   setProgress: (progress: number | null) => void
@@ -49,6 +58,15 @@ export const useSceneStore = create<SceneState>()((set) => ({
   told: {},
   letter: 'closed',
   setLetter: (letter) => set({ letter }),
+  catStep: 0,
+  catActive: false,
+  pokeCat: () =>
+    set(({ catStep, catActive }) => {
+      const awake = catStep === catLines.length
+      return awake && catActive ? {} : { catStep: awake ? 1 : catStep + 1, catActive: true }
+    }),
+  calmCat: () => set({ catActive: false }),
+  resetCat: () => set({ catStep: 0, catActive: false }),
   night: false,
   toggleNight: () => set(({ night }) => ({ night: !night })),
   setStatus: (status) => set(status === 'failed' ? { status, opening: 'done' } : { status }),
