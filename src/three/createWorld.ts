@@ -2,6 +2,7 @@ import {
   Box3, CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3,
   type Group, type Object3D, type Texture,
 } from 'three/webgpu'
+import { createCatPieces } from './catPieces'
 import { detachPiece } from './detachPiece'
 import { createGull } from './gulls'
 import { createNightMaterial } from './night'
@@ -157,6 +158,8 @@ export function createWorld(model: Group) {
   letter.userData.baked = letter.material
   root.add(cork, letter)
 
+  const cat = createCatPieces(find('gato_dormido') as Mesh)
+
   // The sea and the gulls already have their own.
   const materials = new Map<MeshBasicMaterial, ReturnType<typeof createNightMaterial>>()
   root.traverse((object) => {
@@ -170,5 +173,5 @@ export function createWorld(model: Group) {
   const update: Tick = (t) => ticks.forEach((tick) => tick(t))
   update(0)
 
-  return { root, find, update, cork, letter }
+  return { root, find, update, cork, letter, cat }
 }

@@ -3,9 +3,10 @@ import { Box3, BufferGeometry, Float32BufferAttribute, Mesh, Vector3 } from 'thr
 /**
  * Moves a loose piece out of a mesh and into a mesh of its own, so it can be animated.
  * The piece is every triangle connected to one that lies inside `seed`, a box in world units.
+ * With `touching`, one corner inside the box is enough, for pieces with large triangles.
  * The new mesh has its origin at the centre of the piece.
  */
-export function detachPiece(source: Mesh, seed: Box3) {
+export function detachPiece(source: Mesh, seed: Box3, touching = false) {
   const { attributes } = source.geometry
   const { position, uv } = attributes
   const index = Array.from(source.geometry.index!.array)
@@ -27,7 +28,8 @@ export function detachPiece(source: Mesh, seed: Box3) {
 
   const triangles = Array.from({ length: index.length / 3 }, (_, i) => index.slice(i * 3, i * 3 + 3))
   const taken = new Set<number>()
-  const inPiece = triangles.map((corners) => corners.every((i) => seed.containsPoint(points[pointOf[i]])))
+  const inSeed = (corner: number) => seed.containsPoint(points[pointOf[corner]])
+  const inPiece = triangles.map((corners) => (touching ? corners.some(inSeed) : corners.every(inSeed)))
   triangles.forEach((corners, i) => {
     if (inPiece[i]) corners.forEach((corner) => taken.add(pointOf[corner]))
   })
