@@ -192,13 +192,14 @@ export function CameraRig({ reducedMotion }: Props) {
   // Keep the speech bubble over the character's head.
   useFrame(({ camera, size }) => {
     const island = islands.find(({ path }) => path === pathname)
-    if (done || !island) return
+    if ((done && !catActive) || !island) return
     camera.updateMatrixWorld()
     head.copy(spotOf(island))
     head.y += BUBBLE_HEIGHT
     head.project(camera)
-    const covered = coveredArea(size.width, size.height, { isHome: pathname === HOME_PATH, sheetOpen, hasDialog: true })
-    placeBubble(((head.x + 1) / 2) * size.width, ((1 - head.y) / 2) * size.height, size.width, size.height, covered)
+    const covered = coveredArea(size.width, size.height, { isHome: pathname === HOME_PATH, sheetOpen, hasDialog: !done })
+    // What Sebas says about the cat goes to his right, away from its face.
+    placeBubble(((head.x + 1) / 2) * size.width, ((1 - head.y) / 2) * size.height, size.width, size.height, covered, done ? 0.15 : 0.5)
   })
 
   return (

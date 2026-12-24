@@ -1,41 +1,56 @@
+import { Remark } from '../components/Bubble'
 import { Panel } from '../components/Panel'
 import { ExternalLink, Section } from '../components/ui'
+import { catLines } from '../content/cat'
+import { dialogs } from '../content/dialogs'
+import { ABOUT_PATH } from '../content/islands'
 import { cvs, profile } from '../content/profile'
+import { useSceneStore } from '../store/scene'
 
 export function About() {
   return (
-    <Panel
-      title="Sobre mí"
-      parts={[
-        <div key="intro" className="space-y-3">
-          <p className="font-display text-xl leading-snug font-semibold text-sea">
-            Soy Sebastian, desarrollador de software full-stack.
-          </p>
-          {profile.about.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>,
-        <Section key="idiomas" title="Idiomas">
-          <dl className="space-y-1">
-            {profile.languages.map(({ name, level }) => (
-              <div key={name} className="flex gap-2">
-                <dt className="font-bold">{name}:</dt>
-                <dd>{level}</dd>
-              </div>
+    <>
+      <CatRemark />
+      <Panel
+        title="Sobre mí"
+        parts={[
+          <div key="intro" className="space-y-3">
+            <p className="font-display text-xl leading-snug font-semibold text-sea">
+              Soy Sebastian, desarrollador de software full-stack.
+            </p>
+            {profile.about.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
             ))}
-          </dl>
-        </Section>,
-        <Section key="currículum" title="Currículum">
-          <p>Una página en PDF con mis proyectos, habilidades y formación.</p>
-          <p className="mt-1 flex flex-wrap gap-x-6">
-            {cvs.map(({ label, href }) => (
-              <ExternalLink key={href} href={href}>
-                {label}
-              </ExternalLink>
-            ))}
-          </p>
-        </Section>,
-      ]}
-    />
+          </div>,
+          <Section key="idiomas" title="Idiomas">
+            <dl className="space-y-1">
+              {profile.languages.map(({ name, level }) => (
+                <div key={name} className="flex gap-2">
+                  <dt className="font-bold">{name}:</dt>
+                  <dd>{level}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>,
+          <Section key="currículum" title="Currículum">
+            <p>Una página en PDF con mis proyectos, habilidades y formación.</p>
+            <p className="mt-1 flex flex-wrap gap-x-6">
+              {cvs.map(({ label, href }) => (
+                <ExternalLink key={href} href={href}>
+                  {label}
+                </ExternalLink>
+              ))}
+            </p>
+          </Section>,
+        ]}
+      />
+    </>
   )
+}
+
+/** Sebas explains each dream of the giant cat. */
+function CatRemark() {
+  const clicks = useSceneStore((state) => state.catStep)
+  const active = useSceneStore((state) => state.catActive)
+  return active && <Remark speaker={dialogs[ABOUT_PATH]!.speaker} line={catLines[clicks - 1]} />
 }
