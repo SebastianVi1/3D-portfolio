@@ -8,6 +8,8 @@ export const profile = {
     'Soy cofundador y desarrollador de toda la plataforma de Construx. También hago sitios web para negocios y apps móviles y de escritorio.',
     'Estudio Ingeniería en Sistemas Computacionales y termino en julio de 2027.',
   ],
+  /** The same as the dreams of the cat, in content/cat.ts. */
+  hobbies: 'Voy al gimnasio, salgo en bici, casi siempre estoy estudiando algo nuevo y descanso con una buena serie.',
   languages: [
     { name: 'Español', level: 'Nativo' },
     { name: 'Inglés', level: 'Intermedio-avanzado (B2)' },

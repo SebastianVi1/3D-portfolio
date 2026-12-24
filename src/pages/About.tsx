@@ -14,13 +14,19 @@ export function About() {
       <Panel
         title="Sobre mí"
         parts={[
-          <div key="intro" className="space-y-3">
-            <p className="font-display text-xl leading-snug font-semibold text-sea">
-              Soy Sebastian, desarrollador de software full-stack.
-            </p>
-            {profile.about.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
+          <div key="intro" className="space-y-7">
+            <div className="space-y-3">
+              <p className="font-display text-xl leading-snug font-semibold text-sea">
+                Soy Sebastian, desarrollador de software full-stack.
+              </p>
+              {profile.about.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+            {/* Not a part of its own, because each part needs a line of the dialog. */}
+            <Section title="Fuera del código">
+              <p>{profile.hobbies}</p>
+            </Section>
           </div>,
           <Section key="idiomas" title="Idiomas">
             <dl className="space-y-1">
