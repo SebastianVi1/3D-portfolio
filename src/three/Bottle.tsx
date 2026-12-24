@@ -5,7 +5,7 @@ import { useLocation } from 'react-router'
 import { mix, texture, uniform, vec3 } from 'three/tsl'
 import {
   IcosahedronGeometry, InstancedMesh, MathUtils, Mesh, MeshBasicNodeMaterial, Object3D, Quaternion, Vector3,
-  type Intersection, type MeshBasicMaterial, type PerspectiveCamera, type Raycaster,
+  type MeshBasicMaterial, type PerspectiveCamera,
 } from 'three/webgpu'
 import { CONTACT_PATH } from '../content/islands'
 import { letterEntrance, letterWidth } from '../layout'
@@ -15,6 +15,7 @@ import { noise } from './cloudName'
 import { Hint } from './Hint'
 import { DRAG_LIMIT } from './IslandTarget'
 import { byNight } from './night'
+import { raycastFirst } from './raycastFirst'
 
 /** Seconds from the click. The cork pops, and the letter speeds up through the neck and swoops to the visitor without a stop. */
 const POP = 0.2
@@ -40,13 +41,6 @@ const RIGHT = new Vector3(1, 0, 0)
 const goal = new Vector3()
 const turned = new Quaternion()
 const spin = new Quaternion()
-
-/** Reports hits as the nearest ones. The clickable area of the island contains the bottle and would hide it. */
-function raycastFirst(this: Mesh, raycaster: Raycaster, hits: Intersection[]) {
-  const own: Intersection[] = []
-  Mesh.prototype.raycast.call(this, raycaster, own)
-  for (const hit of own) hits.push({ ...hit, distance: 0 })
-}
 
 /** Takes the green of the glass out of the baked paper, so it matches the letter on the page. */
 const OUT_OF_THE_GLASS = vec3(1.5, 1, 1.08)
