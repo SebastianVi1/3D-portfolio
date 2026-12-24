@@ -20,6 +20,7 @@ export interface Island {
 }
 
 export const HOME_PATH = '/'
+export const CONTACT_PATH = '/contacto'
 
 // The views are low and in front of the character, from a side where no palm or tree hides its walk.
 export const islands: Island[] = [
@@ -64,7 +65,7 @@ export const islands: Island[] = [
     },
   },
   {
-    path: '/contacto', label: 'Contacto', anchor: 'ancla_contacto', shore: 'espuma_5_botella',
+    path: CONTACT_PATH, label: 'Contacto', anchor: 'ancla_contacto', shore: 'espuma_5_botella',
     view: [0, 2.3, 5.1],
     character: {
       model: 'pico', ground: 0.12,

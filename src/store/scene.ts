@@ -6,6 +6,8 @@ import { HOME_PATH } from '../content/islands'
  * `dive`: the camera goes down to the lighthouse keeper.
  */
 type Opening = 'name' | 'dive' | 'done'
+/** `opening`: the bottle opens in the 3D world. `open`: the page shows the letter. */
+type Letter = 'closed' | 'opening' | 'open'
 type Status = 'loading' | 'ready' | 'failed'
 
 // It only plays when the site opens on the home page, and never for visitors who prefer less motion.
@@ -27,6 +29,9 @@ interface SceneState {
   /** The lighthouse is on. It lasts until the site is reloaded, because the opening scene needs a clear sky. */
   night: boolean
   toggleNight: () => void
+  /** The letter in the bottle of the contact island. */
+  letter: Letter
+  setLetter: (letter: Letter) => void
   setStatus: (status: Status) => void
   setOpening: (opening: Opening) => void
   setProgress: (progress: number | null) => void
@@ -42,6 +47,8 @@ export const useSceneStore = create<SceneState>()((set) => ({
   hoveredPath: null,
   arrivedPath: null,
   told: {},
+  letter: 'closed',
+  setLetter: (letter) => set({ letter }),
   night: false,
   toggleNight: () => set(({ night }) => ({ night: !night })),
   setStatus: (status) => set(status === 'failed' ? { status, opening: 'done' } : { status }),

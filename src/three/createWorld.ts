@@ -2,6 +2,7 @@ import {
   Box3, CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3,
   type Group, type Object3D, type Texture,
 } from 'three/webgpu'
+import { detachPiece } from './detachPiece'
 import { createGull } from './gulls'
 import { createNightMaterial } from './night'
 import { createWater } from './water'
@@ -148,6 +149,14 @@ export function createWorld(model: Group) {
     head.rotation.z = headRotation.z + Math.sin(t * 1.1) * 0.05
   })
 
+  // The bottle opens, so its cork and its letter need to move. `find` returns the baked island that holds them.
+  const contactIsland = find('isla_contacto') as Mesh
+  const cork = detachPiece(contactIsland, new Box3(new Vector3(-5.88, 0.53, 3.57), new Vector3(-5.51, 0.86, 3.95)))
+  const letter = detachPiece(contactIsland, new Box3(new Vector3(-7.56, 0.48, 3.71), new Vector3(-6.33, 0.9, 4.37)))
+  // `Bottle` gives the letter a material of its own.
+  letter.userData.baked = letter.material
+  root.add(cork, letter)
+
   // The sea and the gulls already have their own.
   const materials = new Map<MeshBasicMaterial, ReturnType<typeof createNightMaterial>>()
   root.traverse((object) => {
@@ -161,5 +170,5 @@ export function createWorld(model: Group) {
   const update: Tick = (t) => ticks.forEach((tick) => tick(t))
   update(0)
 
-  return { root, find, update }
+  return { root, find, update, cork, letter }
 }

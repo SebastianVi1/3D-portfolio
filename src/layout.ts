@@ -29,3 +29,19 @@ export function coveredArea(width: number, height: number, { isHome, sheetOpen, 
   if (hasDialog) return { right: 0, top: height * 0.43, bottom: height * (sheetOpen ? 0.36 : 0.2) }
   return { right: 0, top: 96, bottom: isHome ? 270 : height * 0.56 }
 }
+
+/** Width of the letter on the screen. */
+export const letterWidth = (screenWidth: number) => Math.min(600, screenWidth - 20)
+
+/**
+ * Where the letter from the bottle passes from the 3D world to the page: in the middle of the free part of the screen.
+ * `x` and `y` are its distance from the middle of the whole screen, and `scale` is relative to `letterWidth`.
+ */
+export function letterEntrance(width: number, height: number, content: Omit<Content, 'isHome'>) {
+  const { right, top, bottom } = coveredArea(width, height, { isHome: false, ...content })
+  return {
+    x: -right / 2,
+    y: (top - bottom) / 2,
+    scale: Math.min(1, (width - right - 40) / letterWidth(width)),
+  }
+}

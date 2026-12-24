@@ -50,6 +50,10 @@ A single-page portfolio. A 3D world of six islands is the navigation, and each i
 
 **The lighthouse switches between day and night.** `night` in the store is the switch, also used by the menu button, and it starts as day on every load. `Lighthouse.tsx` eases the `night` uniform of `src/three/night.ts`, which every world material reads. Only the 3D world changes, not the page. A new unlit material has to go through `createNightMaterial` or `byNight`, or it stays bright at night. The windows, lava, fires and screens that shine are listed in `night.ts` by position and texture colour, so check them if an island changes in Blender.
 
+On an island page the beam stays on that island, and it turns freely on Inicio.
+
+**The bottle on Contacto is an easter egg.** Only a click on it opens the letter, so the page has no other link to it. `letter` in the store goes `closed`, `opening` (`Bottle.tsx` pops the cork and flies the letter to the camera), `open` (`Letter.tsx` unrolls it in a dialog). `letterEntrance` in `layout.ts` is where one hands over to the other. The text is in `src/content/letter.ts`. The cork and the paper are cut out of `isla_contacto` by position in `createWorld.ts`, so check those boxes if the island changes.
+
 ## 3D constraints
 
 - `vite.config.ts` aliases `three` to `three/webgpu`, and the renderer is always `WebGPURenderer`. Import drei by deep path (`@react-three/drei/web/Html`), because its main index breaks with the alias.
