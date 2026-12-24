@@ -12,8 +12,8 @@ const BASE = { x: 5.87, y: 0.4, z: 3.36 }
 const TURN = -0.2
 /** Leans back a little, so it also reads from above on the map. */
 const LEAN = -0.12
-/** Of the whole screen with its legs. It is about as tall as the robot was, so it fits the island. */
-const SIZE = 0.66
+/** Of the whole screen with its legs. Small enough to leave the building as the tallest thing on the island. */
+const SIZE = 0.5
 const WIDTH = 3.2
 const HEIGHT = 1.95
 const FRAME = 0.09
@@ -102,7 +102,7 @@ export function createProjectScreen() {
   /** Everything but the base, so it can fold into it. */
   const stand = new Group()
   // Clear of the leaves of the palm beside it.
-  stand.position.set(0.14, 0, -0.16)
+  stand.position.set(0.24, 0, -0.1)
   root.add(stand)
 
   const dark = paint('#2c3050', '#171a30')
