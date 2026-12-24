@@ -12,6 +12,7 @@ import { CameraRig } from './CameraRig'
 import { Character } from './Character'
 import { createWorld } from './createWorld'
 import { IslandTarget } from './IslandTarget'
+import { Lighthouse } from './Lighthouse'
 import { Opening } from './Opening'
 import { useReducedMotion } from '../useReducedMotion'
 
@@ -65,6 +66,7 @@ export function World({ onQualityChange }: Props) {
           <Character island={island} reducedMotion={reducedMotion} />
         </Suspense>
       ))}
+      <Lighthouse reducedMotion={reducedMotion} />
       <Badges world={root} reducedMotion={reducedMotion} />
       {playsOpening && <Opening />}
       <CameraRig reducedMotion={reducedMotion} />

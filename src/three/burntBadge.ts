@@ -3,6 +3,7 @@ import {
 } from 'three/webgpu'
 import { color, dot, float, normalWorld, smoothstep, texture, uniform, vec3 } from 'three/tsl'
 import { noise } from './cloudName'
+import { night } from './night'
 
 const SIZE = 256
 /** Radius of the hexagon in the picture. The rest is margin, so the rim never samples outside it. */
@@ -151,7 +152,7 @@ export function createBurntBadge(brand: string, logo: string, seed: number) {
 
   // Unlit like the rest of the world, with a light from above on the edges.
   const material = new MeshBasicNodeMaterial()
-  const light = smoothstep(float(-0.9), float(0.75), dot(normalWorld, vec3(-0.35, 0.75, 0.55))).mul(0.65).add(0.45)
+  const light = smoothstep(float(-0.9), float(0.75), dot(normalWorld, vec3(-0.35, 0.75, 0.55))).mul(0.65).add(0.45).mul(night.mul(0.4).oneMinus())
   const hot = color('#ff7a1c').mul(heat.mul(1.5))
   material.colorNode = texture(face).rgb.mul(light).add(texture(glow).r.mul(hot)).add(color('#ff5a10').mul(heat.pow(3).mul(0.03)))
   return { mesh: new Mesh(geometry, material), heat }

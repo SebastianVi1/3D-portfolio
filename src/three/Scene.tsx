@@ -3,6 +3,7 @@ import { Suspense, useState } from 'react'
 import { PCFShadowMap, WebGPURenderer } from 'three/webgpu'
 import { useSceneStore } from '../store/scene'
 import { RoomLight } from './RoomLight'
+import { NightSky } from './NightSky'
 import { HORIZON, Sky } from './Sky'
 import { World } from './World'
 
@@ -47,6 +48,7 @@ export default function Scene() {
     >
       <fog attach="fog" args={[HORIZON, 30, 85]} />
       <Sky />
+      <NightSky />
       <RoomLight />
       <Suspense fallback={null}>
         <World onQualityChange={(quality) => setPixelRatio(Math.max(1, MAX_PIXEL_RATIO * (0.5 + quality / 2)))} />

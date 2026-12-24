@@ -3,12 +3,12 @@ import {
   type Group, type Object3D, type Texture,
 } from 'three/webgpu'
 import { createGull } from './gulls'
+import { createNightMaterial } from './night'
 import { createWater } from './water'
 
 type Tick = (t: number) => void
 
-/** A soft round shadow, for objects that are not in the baked lighting. */
-export function shadowTexture() {
+function shadowTexture() {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 64
   const context = canvas.getContext('2d')!
@@ -19,6 +19,10 @@ export function shadowTexture() {
   context.fillRect(0, 0, 64, 64)
   return new CanvasTexture(canvas)
 }
+
+/** A soft round shadow, for objects that are not in the baked lighting. */
+export const createShadowMaterial = () =>
+  createNightMaterial(new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }))
 
 /**
  * Copies the loaded model and adds the motion from web/visor_fuente.js.
@@ -51,7 +55,7 @@ export function createWorld(model: Group) {
   sea.material = water.material
   ticks.push(water.setTime)
 
-  const shadowMaterial = new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false })
+  const shadowMaterial = createShadowMaterial()
   const shadowGeometry = new PlaneGeometry(1, 1)
   const addShadow = (width: number, depth: number, object: Object3D): (() => void) => {
     const shadow = new Mesh(shadowGeometry, shadowMaterial)
@@ -142,6 +146,16 @@ export function createWorld(model: Group) {
     arm.rotation.z = armZ + Math.max(0, Math.sin(t * 0.7)) * Math.sin(t * 7) * 0.16
     head.rotation.y = headRotation.y + Math.sin(t * 0.7) * 0.12
     head.rotation.z = headRotation.z + Math.sin(t * 1.1) * 0.05
+  })
+
+  // The sea and the gulls already have their own.
+  const materials = new Map<MeshBasicMaterial, ReturnType<typeof createNightMaterial>>()
+  root.traverse((object) => {
+    if (!(object instanceof Mesh) || !(object.material instanceof MeshBasicMaterial)) return
+    const source = object.material
+    const material = materials.get(source) ?? createNightMaterial(source)
+    materials.set(source, material)
+    object.material = material
   })
 
   const update: Tick = (t) => ticks.forEach((tick) => tick(t))

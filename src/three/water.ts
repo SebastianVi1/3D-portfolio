@@ -3,6 +3,7 @@ import {
   smoothstep, texture, uniform, uv, vec2, vec4,
 } from 'three/tsl'
 import { MeshBasicNodeMaterial, type Node, type Texture } from 'three/webgpu'
+import { byNight } from './night'
 
 /**
  * Animated water over the baked sea texture: a soft distortion, moving caustics
@@ -52,7 +53,7 @@ export function createWater(map: Texture) {
 
     const swell = sin(x.mul(0.8).add(z.mul(1.3)).add(t.mul(0.9)))
       .mul(sin(x.mul(1.7).sub(z.mul(0.6)).sub(t.mul(0.6))))
-    return vec4(lit.mul(swell.mul(0.035).mul(fade).add(1)), 1)
+    return vec4(byNight(lit.mul(swell.mul(0.035).mul(fade).add(1))), 1)
   })()
 
   return { material, setTime: (seconds: number) => { t.value = seconds } }

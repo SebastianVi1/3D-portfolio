@@ -11,7 +11,7 @@ import { useDialog } from '../useDialog'
 
 const TARGET_HEIGHT = 1.6
 /** Pointer travel in pixels above which a click counts as dragging the camera. */
-const DRAG_LIMIT = 6
+export const DRAG_LIMIT = 6
 /** On an island page, labels stay hidden until the camera is at least this far out. */
 const OVERVIEW_DISTANCE = 15
 

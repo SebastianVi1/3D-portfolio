@@ -1,5 +1,6 @@
 import { abs, cos, positionLocal, sign, sin, smoothstep, uniform, vec3 } from 'three/tsl'
-import { MathUtils, MeshBasicNodeMaterial, type Mesh, type MeshBasicMaterial } from 'three/webgpu'
+import { MathUtils, type Mesh, type MeshBasicMaterial } from 'three/webgpu'
+import { createNightMaterial } from './night'
 
 interface Flight {
   /** Direction the gull faces in the model, in radians around the vertical axis. */
@@ -41,7 +42,7 @@ function createWings(source: MeshBasicMaterial) {
   const wing = smoothstep(0.04, 0.12, reach)
   // The tips follow the shoulders a moment later, which makes the wing look flexible.
   const angle = sin(beat.sub(reach.mul(3))).mul(strength).sub(0.12).mul(wing)
-  const material = new MeshBasicNodeMaterial({ map: source.map, side: source.side })
+  const material = createNightMaterial(source)
   material.positionNode = vec3(
     reach.mul(cos(angle)).sub(positionLocal.y.mul(sin(angle))).mul(side),
     reach.mul(sin(angle)).add(positionLocal.y.mul(cos(angle))),

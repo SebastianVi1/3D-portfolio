@@ -11,7 +11,7 @@ import { HOME_PATH, type Island } from '../content/islands'
 import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
 import { FLIGHT_SECONDS } from './CameraRig'
-import { shadowTexture } from './createWorld'
+import { createShadowMaterial } from './createWorld'
 import { spotOf } from './spots'
 
 /** The models are 2.1 to 2.4 units tall. This makes them about as tall as the houses. */
@@ -145,7 +145,7 @@ function Inhabitant({ island, model, reducedMotion }: Props & { model: GLTF }) {
   })
   const mixer = useMemo(() => new AnimationMixer(model.scene), [model])
   const walk = useMemo(() => createWalk(model, island.character), [model, island])
-  const shadow = useMemo(() => shadowTexture(), [])
+  const shadow = useMemo(() => createShadowMaterial(), [])
 
   useEffect(() => {
     // Without animation the model keeps its original pose, with one arm raised.
@@ -210,9 +210,8 @@ function Inhabitant({ island, model, reducedMotion }: Props & { model: GLTF }) {
       <group ref={body}>
         <primitive object={model.scene} />
       </group>
-      <mesh position={[0.15, 0.03, -0.1]} rotation-x={-Math.PI / 2} scale={[2, 1.6, 1]}>
+      <mesh material={shadow} position={[0.15, 0.03, -0.1]} rotation-x={-Math.PI / 2} scale={[2, 1.6, 1]}>
         <planeGeometry />
-        <meshBasicMaterial map={shadow} transparent depthWrite={false} />
       </mesh>
     </group>
   )

@@ -24,6 +24,9 @@ interface SceneState {
   arrivedPath: string | null
   /** Number of parts each character has told, by path. It lasts until the site is reloaded. */
   told: Record<string, number>
+  /** The lighthouse is on. It lasts until the site is reloaded, because the opening scene needs a clear sky. */
+  night: boolean
+  toggleNight: () => void
   setStatus: (status: Status) => void
   setOpening: (opening: Opening) => void
   setProgress: (progress: number | null) => void
@@ -39,6 +42,8 @@ export const useSceneStore = create<SceneState>()((set) => ({
   hoveredPath: null,
   arrivedPath: null,
   told: {},
+  night: false,
+  toggleNight: () => set(({ night }) => ({ night: !night })),
   setStatus: (status) => set(status === 'failed' ? { status, opening: 'done' } : { status }),
   setOpening: (opening) => set({ opening }),
   setProgress: (progress) => set({ progress }),

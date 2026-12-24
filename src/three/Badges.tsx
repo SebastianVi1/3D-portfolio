@@ -1,14 +1,16 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import {
-  Color, IcosahedronGeometry, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, Quaternion, Raycaster, Vector3,
+  Color, IcosahedronGeometry, InstancedMesh, MathUtils, MeshBasicNodeMaterial, Object3D, Quaternion, Raycaster, Vector3,
 } from 'three/webgpu'
+import { mix, vec3 } from 'three/tsl'
 import { skillBadges } from '../content/skillBadges'
 import { skillGroups } from '../content/skills'
 import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
 import { createBurntBadge } from './burntBadge'
 import { noise } from './cloudName'
+import { night } from './night'
 
 const VOLCANO_PATH = '/habilidades'
 
@@ -81,7 +83,9 @@ function createBadges(world: Object3D) {
   type Badge = (typeof badges)[number]
 
   const smokeCount = badges.length * PUFFS
-  const bits = new InstancedMesh(new IcosahedronGeometry(1, 1), new MeshBasicMaterial(), smokeCount + DROPS * skillGroups.length)
+  const bitMaterial = new MeshBasicNodeMaterial()
+  bitMaterial.colorNode = mix(vec3(1), vec3(0.45, 0.5, 0.65), night)
+  const bits = new InstancedMesh(new IcosahedronGeometry(1, 1), bitMaterial, smokeCount + DROPS * skillGroups.length)
   bits.frustumCulled = false
   for (let i = 0; i < bits.count; i++) {
     bits.setColorAt(i, i < smokeCount ? smokeColor : lavaColors[i % lavaColors.length])
