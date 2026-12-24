@@ -21,6 +21,7 @@ export interface Island {
 
 export const HOME_PATH = '/'
 export const ABOUT_PATH = '/sobre-mi'
+export const EXPERIENCE_PATH = '/experiencia'
 export const CONTACT_PATH = '/contacto'
 
 // The views are low and in front of the character, from a side where no palm or tree hides its walk.
@@ -50,7 +51,7 @@ export const islands: Island[] = [
     },
   },
   {
-    path: '/experiencia', label: 'Experiencia', anchor: 'ancla_experiencia', shore: 'espuma_3_montana',
+    path: EXPERIENCE_PATH, label: 'Experiencia', anchor: 'ancla_experiencia', shore: 'espuma_3_montana',
     view: [-1.66, 2.8, 4.56],
     character: {
       model: 'cima', ground: 0.12,

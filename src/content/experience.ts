@@ -22,7 +22,8 @@ export const education = {
 
 export const awards = [
   'Repentina 2025: representé a mi instituto con un sistema de software para detectar defectos en autopartes.',
-  'Concursos de programación competitiva en Java y Python.',
+  'Innovatec: participé con Calm Mind, mi app de bienestar mental.',
+  'ICPC y otros concursos de programación competitiva, en Java y Python.',
   'Fundamentos de Redes (ITSSP), certificación de 22 horas.',
   'Cursos de Udemy: Python, Django para backend y Docker.',
 ]
