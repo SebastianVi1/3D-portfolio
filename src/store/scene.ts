@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { catLines } from '../content/cat'
-import { HOME_PATH } from '../content/islands'
+import { EXPERIENCE_PATH, HOME_PATH } from '../content/islands'
 
 /**
  * The opening scene of the home page. `name`: clouds form the name, over an empty sky, and a plane breaks them.
@@ -41,6 +41,12 @@ interface SceneState {
   /** Ends the dream, or puts the cat back to sleep. */
   calmCat: () => void
   resetCat: () => void
+  /** Number of lines of Cima whose flags are planted on the mountain of Experiencia. */
+  climbed: number
+  setClimbed: (lines: number) => void
+  /** Index in content/flags.ts of the flag whose story Cima is telling. */
+  flagStory: number | null
+  setFlagStory: (flag: number | null) => void
   setStatus: (status: Status) => void
   setOpening: (opening: Opening) => void
   setProgress: (progress: number | null) => void
@@ -67,6 +73,10 @@ export const useSceneStore = create<SceneState>()((set) => ({
     }),
   calmCat: () => set({ catActive: false }),
   resetCat: () => set({ catStep: 0, catActive: false }),
+  climbed: 0,
+  setClimbed: (climbed) => set({ climbed }),
+  flagStory: null,
+  setFlagStory: (flagStory) => set({ flagStory }),
   night: false,
   toggleNight: () => set(({ night }) => ({ night: !night })),
   setStatus: (status) => set(status === 'failed' ? { status, opening: 'done' } : { status }),
@@ -74,5 +84,10 @@ export const useSceneStore = create<SceneState>()((set) => ({
   setProgress: (progress) => set({ progress }),
   setHoveredPath: (hoveredPath) => set({ hoveredPath }),
   setArrivedPath: (arrivedPath) => set({ arrivedPath }),
-  setTold: (path, parts) => set(({ told }) => ({ told: { ...told, [path]: parts } })),
+  setTold: (path, parts) => 
+    set(({ told, climbed }) => ({
+      told: { ...told, [path]: parts },
+      // Cima starts again, and so does the climb.
+      climbed: path === EXPERIENCE_PATH && parts === 0 ? 0 : climbed,
+    })),
 }))

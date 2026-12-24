@@ -13,6 +13,7 @@ import { CameraRig } from './CameraRig'
 import { Cat } from './Cat'
 import { Character } from './Character'
 import { createWorld } from './createWorld'
+import { Flags } from './Flags'
 import { IslandTarget } from './IslandTarget'
 import { Lighthouse } from './Lighthouse'
 import { Opening } from './Opening'
@@ -33,7 +34,7 @@ export function World({ onQualityChange }: Props) {
   const elapsed = useRef(0)
   const frames = useRef(0)
 
-  const { root, update, places, cork, letter, cat } = useMemo(() => {
+  const { root, update, places, cork, letter, cat, flags } = useMemo(() => {
     const world = createWorld(scene)
     return {
       root: world.root,
@@ -41,6 +42,7 @@ export function World({ onQualityChange }: Props) {
       cork: world.cork,
       letter: world.letter,
       cat: world.cat,
+      flags: world.flags,
       places: islands.map((island) => ({
         island,
         anchor: world.find(island.anchor).getWorldPosition(new Vector3()),
@@ -73,6 +75,7 @@ export function World({ onQualityChange }: Props) {
       ))}
       <Bottle cork={cork} letter={letter} reducedMotion={reducedMotion} />
       <Cat pieces={cat} reducedMotion={reducedMotion} />
+      <Flags pieces={flags} reducedMotion={reducedMotion} />
       <Lighthouse reducedMotion={reducedMotion} />
       <Badges world={root} reducedMotion={reducedMotion} />
       {playsOpening && <Opening />}

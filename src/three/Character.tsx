@@ -7,7 +7,7 @@ import {
   AnimationMixer, CatmullRomCurve3, Euler, MathUtils, Quaternion, Vector3,
   type Group, type Object3D,
 } from 'three/webgpu'
-import { ABOUT_PATH, HOME_PATH, type Island } from '../content/islands'
+import { ABOUT_PATH, EXPERIENCE_PATH, HOME_PATH, type Island } from '../content/islands'
 import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
 import { FLIGHT_SECONDS } from './CameraRig'
@@ -126,13 +126,16 @@ const direction = new Vector3()
 
 function Inhabitant({ island, model, reducedMotion }: Props & { model: GLTF }) {
   const hovered = useSceneStore((state) => state.hoveredPath === island.path)
-  const { talking, done } = useDialog(island.path)
+  const { talking, done, looking } = useDialog(island.path)
+  const here = useLocation().pathname === island.path
   const arrived = useArrival(island.path, island.path === HOME_PATH && done)
   const greeting = hovered || arrived
-  /** Sebas comments on the dreams of the cat. */
-  const commenting = useSceneStore((state) => island.path === ABOUT_PATH && state.catActive)
+  /** Sebas comments on the dreams of the cat, and Cima on the flags. */
+  const commenting = useSceneStore(
+    (state) => (island.path === ABOUT_PATH && state.catActive) || (island.path === EXPERIENCE_PATH && state.flagStory !== null),
+  )
   /** Stands still and faces the visitor. */
-  const attentive = greeting || talking || commenting
+  const attentive = greeting || talking || commenting || (here && looking)
   const clip = greeting ? 'Saludo' : 'Idle'
   const group = useRef<Group>(null)
   const body = useRef<Group>(null)

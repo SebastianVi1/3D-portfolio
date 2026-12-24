@@ -91,15 +91,16 @@ function shine(shown: Node<'vec3'>, day: Node<'vec3'>, { at, box, paint, glow, s
   return lit.add(day.mul(rgb(glow)).mul(near.pow(2)).mul(night).mul(0.7))
 }
 
-/** The same unlit material, with a night version. */
-export function createNightMaterial(source: MeshBasicMaterial) {
+/** The same unlit material, with a night version. `repaint` changes its daylight colour first. */
+export function createNightMaterial(source: MeshBasicMaterial, repaint?: (day: Node<'vec3'>) => Node<'vec3'>) {
   const material = new MeshBasicNodeMaterial({
     name: source.name, side: source.side, transparent: source.transparent, depthWrite: source.depthWrite,
   })
-  const day = paintOf(source)
-  let shown: Node<'vec3'> = byNight(day.rgb)
-  for (const light of lights[source.name] ?? []) shown = shine(shown, day.rgb, light)
-  material.colorNode = vec4(shown, day.a)
+  const painted = paintOf(source)
+  const day = repaint ? repaint(painted.rgb) : painted.rgb
+  let shown: Node<'vec3'> = byNight(day)
+  for (const light of lights[source.name] ?? []) shown = shine(shown, day, light)
+  material.colorNode = vec4(shown, painted.a)
   return material
 }
 

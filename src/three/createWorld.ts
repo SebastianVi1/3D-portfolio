@@ -4,6 +4,7 @@ import {
 } from 'three/webgpu'
 import { createCatPieces } from './catPieces'
 import { detachPiece } from './detachPiece'
+import { createFlagPieces, withoutFlagShadows } from './flagPieces'
 import { createGull } from './gulls'
 import { createNightMaterial } from './night'
 import { createWater } from './water'
@@ -160,12 +161,17 @@ export function createWorld(model: Group) {
 
   const cat = createCatPieces(find('gato_dormido') as Mesh)
 
+  const mountain = find('isla_experiencia') as Mesh
+  const mountainMaterial = mountain.material
+  const flags = createFlagPieces(mountain)
+  root.add(...flags.map(({ flag }) => flag))
+
   // The sea and the gulls already have their own.
   const materials = new Map<MeshBasicMaterial, ReturnType<typeof createNightMaterial>>()
   root.traverse((object) => {
     if (!(object instanceof Mesh) || !(object.material instanceof MeshBasicMaterial)) return
     const source = object.material
-    const material = materials.get(source) ?? createNightMaterial(source)
+    const material = materials.get(source) ?? createNightMaterial(source, source === mountainMaterial ? withoutFlagShadows : undefined)
     materials.set(source, material)
     object.material = material
   })
@@ -173,5 +179,5 @@ export function createWorld(model: Group) {
   const update: Tick = (t) => ticks.forEach((tick) => tick(t))
   update(0)
 
-  return { root, find, update, cork, letter, cat }
+  return { root, find, update, cork, letter, cat, flags }
 }

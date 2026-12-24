@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { HOME_PATH } from '../content/islands'
+import { EXPERIENCE_PATH, HOME_PATH } from '../content/islands'
 import { profile } from '../content/profile'
 import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
@@ -25,8 +25,10 @@ export function Panel({ title, parts }: Props) {
   const takeoff = useRef<Takeoff | null>(null)
   const navigate = useNavigate()
   const { key, pathname } = useLocation()
-  const { dialog, told, total, done, talking, sheetOpen } = useDialog(pathname)
+  const { dialog, told, total, done, talking, looking, sheetOpen } = useDialog(pathname)
   const loading = useSceneStore((state) => state.status === 'loading')
+  const ready = useSceneStore((state) => state.status === 'ready')
+  const setClimbed = useSceneStore((state) => state.setClimbed)
   const setTold = useSceneStore((state) => state.setTold)
   // Whoever asks for the map gets the map, even without having heard the introduction.
   const skipIntroduction = useCallback(() => setTold(HOME_PATH, Infinity), [setTold])
@@ -55,6 +57,30 @@ export function Panel({ title, parts }: Props) {
     }
     setTold(pathname, told + 1)
   }, [pathname, setTold, told])
+
+  // Nobody has to wait for the flags of the mountain: a click on the world or a key plants them at once.
+  useEffect(() => {
+    if (pathname !== EXPERIENCE_PATH || !looking || !ready) return
+    const busy = (target: EventTarget | null) => target instanceof Element && target.closest('a, button, #contenido') !== null
+    const onClick = (event: MouseEvent) => {
+      if (busy(event.target)) return
+      // Before the 3D world gets it, so it does not also pick an island.
+      event.stopPropagation()
+      setClimbed(told + 1)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey || event.metaKey || event.ctrlKey) return
+      if (event.key !== 'ArrowRight' && (busy(event.target) || (event.key !== 'Enter' && event.key !== ' '))) return
+      event.preventDefault()
+      setClimbed(told + 1)
+    }
+    window.addEventListener('click', onClick, true)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('click', onClick, true)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [pathname, looking, ready, told, setClimbed])
 
   const showAll = () => {
     takeoff.current = { sheetHeight: sheet.current?.offsetHeight ?? 0, line: null }

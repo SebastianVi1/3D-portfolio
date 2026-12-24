@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode, type Ref } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type Ref } from 'react'
 import { registerBubble } from '../bubblePosition'
 import { useReducedMotion } from '../useReducedMotion'
 import { primaryButton } from './ui'
@@ -20,6 +20,7 @@ interface Props {
 /** The speech bubble of a character. The 3D scene keeps it above the character's head. */
 export function Bubble({ speaker, line, step, total, lineRef, skipLabel, endLabel, onNext, onSkip }: Props) {
   const nextButton = useRef<HTMLButtonElement>(null)
+  const lineId = useId()
   const last = step === total
 
   // Enter and Space continue the dialog, unless the visitor is busy elsewhere or has just opened the site.
@@ -47,7 +48,7 @@ export function Bubble({ speaker, line, step, total, lineRef, skipLabel, endLabe
         </p>
       </div>
       <div aria-live="polite">
-        <p ref={lineRef} className="mt-1 text-[17px] leading-snug short:text-[15px]">
+        <p id={lineId} ref={lineRef} className="mt-1 text-[17px] leading-snug short:text-[15px]">
           {line}
         </p>
       </div>
@@ -59,7 +60,7 @@ export function Bubble({ speaker, line, step, total, lineRef, skipLabel, endLabe
             {skipLabel}
           </button>
         )}
-        <button ref={nextButton} type="button" onClick={onNext} className={`${primaryButton} cursor-pointer`}>
+        <button ref={nextButton} type="button" aria-describedby={lineId} onClick={onNext} className={`${primaryButton} cursor-pointer`}>
           {last ? endLabel : 'Siguiente'}
         </button>
       </div>
@@ -67,11 +68,18 @@ export function Bubble({ speaker, line, step, total, lineRef, skipLabel, endLabe
   )
 }
 
+interface RemarkProps {
+  speaker: string
+  line: string
+  /** On phones it goes under the character, over the sheet, and is as low as possible. */
+  flat?: boolean
+}
+
 /** A short comment of a character, outside its dialog. It lets the pointer through to the 3D world. */
-export function Remark({ speaker, line }: { speaker: string; line: string }) {
+export function Remark({ speaker, line, flat = false }: RemarkProps) {
   return (
-    <BubbleCard speaker={speaker} line={line} className="pointer-events-none w-max max-w-[232px] short:max-w-[190px]">
-      <p aria-live="polite" className="text-[17px] leading-snug text-balance short:text-[14px]">
+    <BubbleCard speaker={speaker} line={line} flat={flat} className={`pointer-events-none side:w-max side:max-w-[232px] short:max-w-[190px] ${flat ? 'z-30 w-[calc(100%-24px)] side:z-10' : 'w-max max-w-[232px]'}`}>
+      <p aria-live="polite" className={`leading-snug side:text-balance side:text-[17px] short:text-[14px] ${flat ? 'text-[15px]' : 'text-[17px] text-balance'}`}>
         {line}
       </p>
     </BubbleCard>
@@ -83,10 +91,11 @@ interface CardProps {
   /** The card bounces when it changes. */
   line: string
   className: string
+  flat?: boolean
   children: ReactNode
 }
 
-function BubbleCard({ speaker, line, className, children }: CardProps) {
+function BubbleCard({ speaker, line, className, flat = false, children }: CardProps) {
   const card = useRef<HTMLDivElement>(null)
   const reducedMotion = useReducedMotion()
 
@@ -99,16 +108,16 @@ function BubbleCard({ speaker, line, className, children }: CardProps) {
   }, [line, reducedMotion])
 
   return (
-    <section ref={registerBubble} aria-label={`${speaker} dice`} className={`absolute top-0 left-0 z-10 opacity-0 ${className}`}>
+    <section ref={registerBubble} aria-label={`${speaker} dice`} className={`group absolute top-0 left-0 opacity-0 ${flat ? '' : 'z-10'} ${className}`}>
       <div
         ref={card}
         style={{ transformOrigin: 'var(--tail) 100%' }}
-        className="rounded-3xl border-2 border-ink bg-paper px-5 pt-3.5 pb-3 short:px-4 short:pt-2 short:pb-2"
+        className={`rounded-3xl border-2 border-ink bg-paper px-5 side:pt-3.5 side:pb-3 short:px-4 short:pt-2 short:pb-2 ${flat ? 'pt-1.5 pb-1.5' : 'pt-3.5 pb-3'}`}
       >
         {children}
         <span
           aria-hidden
-          className="absolute -bottom-[9px] left-(--tail) size-4 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-ink bg-paper"
+          className="absolute -bottom-[9px] left-(--tail) size-4 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-ink bg-paper group-data-below:-top-[9px] group-data-below:bottom-auto group-data-below:rotate-225"
         />
       </div>
     </section>

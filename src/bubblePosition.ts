@@ -30,4 +30,16 @@ export function placeBubble(
   bubble.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`
   bubble.style.setProperty('--tail', `${clamp(x - left, CORNER, offsetWidth - CORNER).toFixed(1)}px`)
   bubble.style.opacity = '1'
+  delete bubble.dataset.below
+}
+
+/** Puts the bubble under a point of the screen, over the sheet, with its tail on top. For phones, where it would hide the view. */
+export function placeBubbleBelow(x: number, y: number, width: number) {
+  if (!bubble) return
+  const { offsetWidth } = bubble
+  const left = (width - offsetWidth) / 2
+  bubble.style.transform = `translate(${left.toFixed(1)}px, ${(y + TAIL).toFixed(1)}px)`
+  bubble.style.setProperty('--tail', `${Math.max(CORNER, Math.min(x - left, offsetWidth - CORNER)).toFixed(1)}px`)
+  bubble.style.opacity = '1'
+  bubble.dataset.below = ''
 }
