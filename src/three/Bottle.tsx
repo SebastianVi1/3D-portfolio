@@ -16,11 +16,13 @@ import { Hint } from './Hint'
 import { DRAG_LIMIT } from './IslandTarget'
 import { byNight } from './night'
 
-/** Seconds from the click. The cork shakes and pops, and the letter slides out of the neck and flies to the visitor. */
-const POP = 0.5
-const SLIDE = 0.65
-const FLY = 1.1
-const END = 1.85
+/** Seconds from the click. The cork pops, and the letter speeds up through the neck and swoops to the visitor without a stop. */
+const POP = 0.2
+const SLIDE = 0.26
+const FLY = 0.66
+const END = 1.4
+/** The page fades its letter in over the one of the world, which stays this much longer. */
+const HANDOVER = 0.15
 /** Closing the letter plays everything backwards, faster. */
 const REWIND = 1.8
 
@@ -29,6 +31,7 @@ const GRAVITY = 6
 const SAND = 0.14
 /** The letter has to be thinner to fit through the neck. */
 const NECK_SCALE = 0.5
+const SLIM = 0.42
 /** From the camera to the letter when the page takes over. */
 const LETTER_DISTANCE = 1.5
 const PUFFS = 9
@@ -61,6 +64,7 @@ function createMotion(cork: Mesh, letter: Mesh) {
   const axis = corkHome.clone().sub(letterHome).normalize()
   const speed = axis.clone().multiplyScalar(1.5).setY(2.3)
   const outside = corkHome.clone().addScaledVector(axis, 0.75)
+  const exitSpeed = outside.clone().sub(letterHome).multiplyScalar((2 * (END - FLY)) / (FLY - SLIDE) * 0.6)
   letter.geometry.computeBoundingBox()
   const length = letter.geometry.boundingBox!.getSize(new Vector3()).x
   const level = new Quaternion().setFromUnitVectors(axis, RIGHT)
@@ -75,7 +79,7 @@ function createMotion(cork: Mesh, letter: Mesh) {
    * Everything depends only on `t`, so it can play backwards. `wiggle` moves the cork while the pointer is on the bottle.
    * `share` is how much of the screen width the letter takes at the end.
    */
-  const pose = (t: number, wiggle: number, camera: PerspectiveCamera, share: number) => {
+  const pose = (t: number, wiggle: number, camera: PerspectiveCamera, share: number, visible: boolean) => {
     const shake = MathUtils.smoothstep(t, 0, POP)
     const flight = Math.max(0, t - POP)
     cork.position.copy(corkHome)
@@ -89,27 +93,30 @@ function createMotion(cork: Mesh, letter: Mesh) {
       cork.quaternion.setFromAxisAngle(axis, Math.sin(t * 60) * 0.25 * shake + wiggle * 0.2)
     }
 
-    const slide = MathUtils.smoothstep(t, SLIDE, FLY)
-    const fly = MathUtils.smoothstep(t, FLY, END)
+    // Speeding up inside the bottle, and then a curve that starts at that speed and ends at rest.
+    const slide = MathUtils.clamp((t - SLIDE) / (FLY - SLIDE), 0, 1) ** 2
+    const fly = MathUtils.clamp((t - FLY) / (END - FLY), 0, 1)
+    const turn = MathUtils.smoothstep(fly, 0, 1)
     // Here and not above, because React may call `createMotion` twice and keep the first result.
     letter.material = letterMaterial
     outOfGlass.value = slide
-    bright.value = fly
+    bright.value = turn
     letter.position.lerpVectors(letterHome, outside, slide)
     letter.quaternion.identity()
     let size = MathUtils.lerp(1, NECK_SCALE, MathUtils.smoothstep(slide, 0, 0.35))
     if (fly > 0) {
       // Straight ahead is the middle of the part of the screen that the sheet leaves free.
       camera.getWorldDirection(goal).multiplyScalar(LETTER_DISTANCE).add(camera.position)
-      letter.position.lerp(goal, fly)
-      letter.position.y += Math.sin(fly * Math.PI) * 0.3
+      letter.position.lerp(goal, turn).addScaledVector(exitSpeed, fly * (1 - fly) ** 2)
       turned.copy(camera.quaternion).multiply(level)
-      letter.quaternion.slerp(turned, fly).multiply(spin.setFromAxisAngle(axis, (1 - fly) * Math.PI * 2))
+      letter.quaternion.slerp(turned, turn).multiply(spin.setFromAxisAngle(axis, (1 - turn) * Math.PI * 2))
       const view = 2 * LETTER_DISTANCE * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.aspect
-      size = MathUtils.lerp(size, (share * view) / length, fly * fly)
+      size = MathUtils.lerp(size, (share * view) / length, turn)
     }
-    letter.scale.setScalar(size)
-    letter.visible = t < END
+    // Slimmer at the end, like the rolled letter of the page.
+    const slim = size * MathUtils.lerp(1, SLIM, turn)
+    letter.scale.set(size, slim, slim)
+    letter.visible = visible
 
     const life = MathUtils.clamp((t - POP) / 0.6, 0, 1)
     for (let i = 0; i < PUFFS; i++) {
@@ -145,6 +152,7 @@ export function Bottle({ cork, letter, reducedMotion }: Props) {
   const clock = useRef(0)
   const wiggle = useRef(0)
   const posed = useRef(false)
+  const shownFor = useRef(0)
   const clickable = here && state === 'closed'
   const pointed = hovered && clickable
   useCursor(pointed)
@@ -157,6 +165,7 @@ export function Bottle({ cork, letter, reducedMotion }: Props) {
     else time.current = MathUtils.clamp(before + (closing ? -step * REWIND : step), 0, END)
     if (state === 'opening' && (reducedMotion || time.current === END)) setLetter('open')
 
+    shownFor.current = state === 'open' ? shownFor.current + step : 0
     clock.current += step
     const shaking = pointed && !reducedMotion ? Math.sin(clock.current * 16) : 0
     const resting = before === 0 && time.current === 0 && wiggle.current === 0 && shaking === 0
@@ -164,7 +173,7 @@ export function Bottle({ cork, letter, reducedMotion }: Props) {
     if (resting && posed.current) return
     posed.current = true
     const { scale } = letterEntrance(size.width, size.height, { sheetOpen, hasDialog: !done })
-    pose(time.current, wiggle.current, camera as PerspectiveCamera, (letterWidth(size.width) * scale) / size.width)
+    pose(time.current, wiggle.current, camera as PerspectiveCamera, (letterWidth(size.width) * scale) / size.width, reducedMotion || shownFor.current < HANDOVER)
   })
 
   return (
