@@ -1,7 +1,7 @@
 import { mix, texture, uniform, vec3 } from 'three/tsl'
 import {
   BoxGeometry, CanvasTexture, CylinderGeometry, ExtrudeGeometry, Group, MathUtils, Mesh, MeshBasicNodeMaterial, PlaneGeometry, Shape,
-  SphereGeometry, SRGBColorSpace,
+  SphereGeometry, SRGBColorSpace, Vector3,
 } from 'three/webgpu'
 import { construx, projects } from '../content/projects'
 import { byNight } from './night'
@@ -16,6 +16,8 @@ const LEAN = -0.12
 const SIZE = 0.5
 const WIDTH = 3.2
 const HEIGHT = 1.95
+/** From the middle of the base, clear of the leaves of the palm beside it. */
+const PLACE = { x: 0.24, z: -0.1 }
 const FRAME = 0.09
 const DEPTH = 0.14
 /** Height of the lower edge above the base. */
@@ -28,7 +30,16 @@ const slides = [
   { name: construx.name, kind: construx.kind, src: construx.image.src, fit: 'cover' },
   ...projects.map(({ name, kind, image }) => ({ name, kind, ...image })),
 ]
-export const slideCount = slides.length
+/** For the pointer, in world units: around the panel, and where the hint goes. */
+const middle = new Vector3(PLACE.x, (LIFT + HEIGHT / 2) * SIZE, PLACE.z).applyAxisAngle(new Vector3(0, 1, 0), TURN)
+export const SCREEN_BOX = {
+  position: [BASE.x + middle.x, BASE.y + middle.y, BASE.z + middle.z] as [number, number, number],
+  turn: TURN,
+  size: [(WIDTH + FRAME * 2) * SIZE, (HEIGHT + FRAME * 2) * SIZE, 0.25] as [number, number, number],
+}
+export const SCREEN_TOP: [number, number, number] = [
+  SCREEN_BOX.position[0], SCREEN_BOX.position[1] + (HEIGHT / 2 + FRAME + 0.45) * SIZE, SCREEN_BOX.position[2],
+]
 
 /** The picture of a project under its name, which a palm would cover at the bottom. Tall pictures and logos are shown whole. */
 async function drawSlide(index: number) {
@@ -101,8 +112,7 @@ export function createProjectScreen() {
 
   /** Everything but the base, so it can fold into it. */
   const stand = new Group()
-  // Clear of the leaves of the palm beside it.
-  stand.position.set(0.24, 0, -0.1)
+  stand.position.set(PLACE.x, 0, PLACE.z)
   root.add(stand)
 
   const dark = paint('#2c3050', '#171a30')

@@ -47,6 +47,9 @@ interface SceneState {
   /** Index in content/flags.ts of the flag whose story Cima is telling. */
   flagStory: number | null
   setFlagStory: (flag: number | null) => void
+  /** The project that the visitor picked with a click on the screen of Proyectos, as in `projectParts`. */
+  pickedProject: number | null
+  pickProject: (project: number | null) => void
   setStatus: (status: Status) => void
   setOpening: (opening: Opening) => void
   setProgress: (progress: number | null) => void
@@ -76,6 +79,8 @@ export const useSceneStore = create<SceneState>()((set) => ({
   climbed: 0,
   setClimbed: (climbed) => set({ climbed }),
   flagStory: null,
+  pickedProject: null,
+  pickProject: (pickedProject) => set({ pickedProject }),
   setFlagStory: (flagStory) => set({ flagStory }),
   night: false,
   toggleNight: () => set(({ night }) => ({ night: !night })),

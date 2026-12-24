@@ -1,11 +1,17 @@
+import { useEffect } from 'react'
 import { Panel } from '../components/Panel'
 import { ExternalLink, Tags } from '../components/ui'
-import { construx, projects, type Project } from '../content/projects'
+import { construx, projectParts, projects, type Project } from '../content/projects'
+import { useSceneStore } from '../store/scene'
+import { useReducedMotion } from '../useReducedMotion'
+
+/** `index` as in `projectParts`. */
+const articleId = (index: number) => `proyecto-${index}`
 
 function Construx() {
   const { image } = construx
   return (
-    <article>
+    <article id={articleId(0)}>
       <img
         src={image.src}
         alt={image.alt}
@@ -40,10 +46,10 @@ function Construx() {
   )
 }
 
-function ProjectRow({ project }: { project: Project }) {
-  const { name, kind, description, tags, image, links } = project
+function ProjectRow({ index }: { index: number }) {
+  const { name, kind, description, tags, image, links }: Project = projects[index - 1]
   return (
-    <article className="grid grid-cols-[88px_minmax(0,1fr)] gap-4 border-t-2 border-sand pt-5">
+    <article id={articleId(index)} className="grid grid-cols-[88px_minmax(0,1fr)] gap-4 border-t-2 border-sand pt-5">
       <img
         src={image.src}
         alt=""
@@ -67,11 +73,25 @@ function ProjectRow({ project }: { project: Project }) {
   )
 }
 
-function ProjectRows({ projects }: { projects: Project[] }) {
-  return projects.map((project) => <ProjectRow key={project.name} project={project} />)
+function ProjectRows({ part }: { part: number }) {
+  return projectParts[part].map((index) => <ProjectRow key={index} index={index} />)
 }
 
 export function Projects() {
+  const picked = useSceneStore((state) => state.pickedProject)
+  const reducedMotion = useReducedMotion()
+
+  // A click on the big screen of the island brings its project to the top of the sheet.
+  useEffect(() => {
+    if (picked === null) return
+    const article = document.getElementById(articleId(picked))
+    const region = article?.closest('[role="region"]')
+    if (!article || !region) return
+    // Not `scrollIntoView`, which also moves the title of the sheet out of view.
+    const top = region.scrollTop + article.getBoundingClientRect().top - region.getBoundingClientRect().top
+    region.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' })
+  }, [picked, reducedMotion])
+
   return (
     <Panel
       title="Proyectos"
@@ -79,10 +99,10 @@ export function Projects() {
         <Construx key="construx" />,
         <div key="primeros" className="space-y-7">
           <h2 className="sr-only">Otros proyectos</h2>
-          <ProjectRows projects={projects.slice(0, 3)} />
+          <ProjectRows part={1} />
         </div>,
         <div key="resto" className="space-y-7">
-          <ProjectRows projects={projects.slice(3)} />
+          <ProjectRows part={2} />
         </div>,
       ]}
     />

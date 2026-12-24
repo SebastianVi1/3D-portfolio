@@ -101,3 +101,9 @@ export const projects: Project[] = [
     links: [{ label: 'Ver código', href: 'https://github.com/SebastianVi1/stillframe' }],
   },
 ]
+
+/**
+ * The projects of each part of the page, which are also the ones that Tuerca names in each line of dialogs.ts.
+ * 0 is Construx, and the others follow in the order of `projects`.
+ */
+export const projectParts = [[0], [1, 2, 3], [4, 5, 6]]
