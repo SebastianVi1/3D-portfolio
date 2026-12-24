@@ -8,6 +8,9 @@ export const night = uniform(0)
 /** Direction of the lighthouse beam, in radians around the vertical axis. 0 points at +x. */
 export const beamAngle = uniform(0)
 
+/** 0 for the narrow turning beam, and 1 when it lights a whole island. */
+export const beamSpread = uniform(0)
+
 /** Centre of the lamp, measured in archipielago.glb. */
 export const LAMP = { x: -0.725, y: 3.76, z: 0.425 }
 
@@ -20,7 +23,7 @@ function beamLight() {
   const away = positionWorld.xz.sub(vec2(LAMP.x, LAMP.z))
   const reach = length(away)
   const facing = dot(away.div(max(reach, 0.001)), vec2(cos(beamAngle), sin(beamAngle)))
-  return smoothstep(0.975, 0.998, facing).mul(smoothstep(0.5, 1.6, reach)).mul(smoothstep(3, 17, reach).oneMinus())
+  return smoothstep(mix(0.975, 0.89, beamSpread), mix(0.998, 0.97, beamSpread), facing).mul(smoothstep(0.5, 1.6, reach)).mul(smoothstep(3, 17, reach).oneMinus())
 }
 
 /** The colour of something unlit, as seen by moonlight and in the beam of the lighthouse. */
