@@ -54,6 +54,8 @@ On an island page the beam stays on that island, and it turns freely on Inicio.
 
 **The bottle on Contacto is an easter egg.** Only a click on it opens the letter, so the page has no other link to it. `letter` in the store goes `closed`, `opening` (`Bottle.tsx` pops the cork and flies the letter to the camera), `open` (`Letter.tsx` unrolls it in a dialog). `letterEntrance` in `layout.ts` is where one hands over to the other. The text is in `src/content/letter.ts`. The cork and the paper are cut out of `isla_contacto` by position in `createWorld.ts`, so check those boxes if the island changes.
 
+**The giant cat on Sobre mí dreams.** Once Sebas has finished his dialog, each click on the cat shows a dream and the last one wakes it up. The lines are in `src/content/cat.ts`, in the order of the things in `createDreams` (`src/three/dreams.ts`), so change both together, and the "Fuera del código" text in `profile.ts` too. `catStep` and `catActive` in the store hold the state, `Cat.tsx` animates it, and `Remark` in `Bubble.tsx` shows the line over Sebas. The head, ears and closed eyes are cut out of `gato_dormido` by position in `catPieces.ts`, so check those boxes if the cat changes in Blender.
+
 ## 3D constraints
 
 - `vite.config.ts` aliases `three` to `three/webgpu`, and the renderer is always `WebGPURenderer`. Import drei by deep path (`@react-three/drei/web/Html`), because its main index breaks with the alias.
