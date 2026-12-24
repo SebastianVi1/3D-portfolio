@@ -1,5 +1,5 @@
 import { useCursor } from '@react-three/drei/web/useCursor'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { cameraPosition, distance, length, mix, normalWorld, positionWorld, smoothstep, uv, vec3 } from 'three/tsl'
@@ -24,6 +24,8 @@ const BEAM_SPEED = 0.45
 /** Where the beam points at first, and always with reduced motion: over the sea, between two islands. */
 const BEAM_START = 2.45
 const BEAM_LENGTH = 13
+/** On a phone the tower is about 14 pixels wide, too thin for a finger. */
+const PORTRAIT_TARGET = 2.6
 /** Down from the horizon while it turns, in radians. */
 const BEAM_SLOPE = 0.12
 
@@ -73,6 +75,8 @@ export function Lighthouse({ reducedMotion }: Props) {
   const toggleNight = useSceneStore((state) => state.toggleNight)
   const ready = useSceneStore((state) => state.opening === 'done')
   const [hovered, setHovered] = useState(false)
+  const portrait = useThree((state) => state.size.width < state.size.height)
+  const targetWidth = portrait ? PORTRAIT_TARGET : 1
   const beam = useMemo(() => createBeam(), [])
   const halo = useMemo(() => createHalo(), [])
   const lights = useRef<Group>(null)
@@ -118,6 +122,7 @@ export function Lighthouse({ reducedMotion }: Props) {
       <mesh
         visible={false}
         position={[LAMP.x, 3, LAMP.z]}
+        scale={[targetWidth, 1, targetWidth]}
         onPointerOver={(event) => {
           event.stopPropagation()
           setHovered(true)
