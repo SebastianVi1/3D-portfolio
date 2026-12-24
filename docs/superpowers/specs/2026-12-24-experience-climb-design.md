@@ -41,8 +41,9 @@ A look takes about 2 seconds, and about 3 for the five flags of line 3.
 
 ## Rules
 
-- **Skipping:** a click, a tap, Enter, Space or the right arrow ends the look. Its flags are planted and the bubble opens. Dragging the camera does the same. Escape still goes to the map.
+- **Skipping:** a click, a tap, Enter, Space or the right arrow ends the look. Its flags are planted and the bubble opens. The camera cannot be dragged during a look. Escape still goes to the map.
 - **"Ver todo":** plants every flag at once and goes to the final view.
+- **Phones:** the story goes under Cima, over the edge of the sheet, because above Cima it would hide the flags.
 - **Leaving halfway:** planted flags stay planted. On return, the current line does not repeat its look.
 - **Returning after the end:** all flags are planted and the camera flies straight to the final view.
 - **"Escuchar otra vez a Cima":** removes the flags and starts again.
