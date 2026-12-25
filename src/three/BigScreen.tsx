@@ -7,7 +7,7 @@ import { projectParts } from '../content/projects'
 import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
 import { Hint } from './Hint'
-import { DRAG_LIMIT } from './IslandTarget'
+import { DRAG_LIMIT } from './useLeaveIsland'
 import { createProjectScreen, SCREEN_BOX, SCREEN_TOP } from './projectScreen'
 import { raycastFirst } from './raycastFirst'
 

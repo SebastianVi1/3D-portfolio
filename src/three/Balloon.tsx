@@ -10,7 +10,7 @@ import { useDialog } from '../useDialog'
 import { createBasket, createFlame, EYES, RIDE_PITCH, RIDE_SECONDS, rideAt, STILL_SECONDS, STILL_VIEWS, stillAt } from './balloonRide'
 import type { BalloonInWorld } from './createWorld'
 import { Hint } from './Hint'
-import { DRAG_LIMIT } from './IslandTarget'
+import { DRAG_LIMIT } from './useLeaveIsland'
 import { lensFor } from './lens'
 import { raycastFirst } from './raycastFirst'
 

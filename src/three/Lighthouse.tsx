@@ -9,7 +9,7 @@ import {
 import { HOME_PATH, islands } from '../content/islands'
 import { useSceneStore } from '../store/scene'
 import { Hint } from './Hint'
-import { DRAG_LIMIT } from './IslandTarget'
+import { DRAG_LIMIT } from './useLeaveIsland'
 import { beamAngle, beamSpread, LAMP, night } from './night'
 import { DAY_LIGHT } from './RoomLight'
 import { HORIZON, NIGHT_HORIZON } from './Sky'

@@ -4,27 +4,26 @@ import { useCursor } from '@react-three/drei/web/useCursor'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { MathUtils, Vector3, type Box3 } from 'three/webgpu'
-import { HOME_PATH, type Island } from '../content/islands'
+import { MathUtils, Vector3, type Object3D } from 'three/webgpu'
+import { HOME_PATH } from '../content/islands'
 import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
+import { DRAG_LIMIT, useLeaveIsland, type Place } from './useLeaveIsland'
 
 const TARGET_HEIGHT = 1.6
-/** Pointer travel in pixels above which a click counts as dragging the camera. */
-export const DRAG_LIMIT = 6
 /** On an island page, labels stay hidden until the camera is at least this far out. */
 const OVERVIEW_DISTANCE = 15
 /** From the balloon, labels farther down than this are behind the edge of the basket. In radians. */
 const BASKET_EDGE = 0.55
 
 interface Props {
-  island: Island
-  anchor: Vector3
-  bounds: Box3
+  world: Object3D
+  place: Place
 }
 
 /** The clickable area and the name label of one island. */
-export function IslandTarget({ island, anchor, bounds }: Props) {
+export function IslandTarget({ world, place }: Props) {
+  const { island, anchor, bounds } = place
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const introduced = useDialog(HOME_PATH).done
@@ -34,6 +33,7 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
   const hovered = useSceneStore((state) => state.hoveredPath === island.path)
   const setHoveredPath = useSceneStore((state) => state.setHoveredPath)
   const label = useRef<HTMLDivElement>(null)
+  const leaveIsland = useLeaveIsland(world, place)
   useCursor(hovered)
 
   const { center, size, labelPosition } = useMemo(
@@ -85,7 +85,10 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
         onPointerOut={leave}
         onClick={(event) => {
           event.stopPropagation()
-          if (event.delta <= DRAG_LIMIT) visit()
+          if (event.delta > DRAG_LIMIT) return
+          // The shape is larger than the island, so around the current one it also takes clicks on the sea.
+          if (pathname === island.path && leaveIsland(event)) return
+          visit()
         }}
       >
         <cylinderGeometry args={[1, 1, 1, 16]} />

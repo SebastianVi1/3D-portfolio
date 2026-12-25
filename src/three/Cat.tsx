@@ -9,7 +9,7 @@ import { useDialog } from '../useDialog'
 import type { CatPieces } from './catPieces'
 import { createDreams } from './dreams'
 import { Hint } from './Hint'
-import { DRAG_LIMIT } from './IslandTarget'
+import { DRAG_LIMIT } from './useLeaveIsland'
 import { raycastFirst } from './raycastFirst'
 
 const DREAM_MS = 6000

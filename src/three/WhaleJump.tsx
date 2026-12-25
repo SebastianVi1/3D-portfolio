@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef, useState } from 'react'
 import { useSceneStore } from '../store/scene'
 import { Hint } from './Hint'
-import { DRAG_LIMIT } from './IslandTarget'
+import { DRAG_LIMIT } from './useLeaveIsland'
 import { raycastFirst } from './raycastFirst'
 import { JUMP_END, type Whale } from './whale'
 

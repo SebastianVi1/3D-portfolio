@@ -13,7 +13,7 @@ import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
 import { noise } from './cloudName'
 import { Hint } from './Hint'
-import { DRAG_LIMIT } from './IslandTarget'
+import { DRAG_LIMIT } from './useLeaveIsland'
 import { byNight } from './night'
 import { raycastFirst } from './raycastFirst'
 

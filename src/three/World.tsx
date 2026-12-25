@@ -19,6 +19,7 @@ import { Flags } from './Flags'
 import { IslandTarget } from './IslandTarget'
 import { Lighthouse } from './Lighthouse'
 import { Opening } from './Opening'
+import { OpenSea } from './OpenSea'
 import { WhaleJump } from './WhaleJump'
 import { useReducedMotion } from '../useReducedMotion'
 
@@ -69,9 +70,10 @@ export function World({ onQualityChange }: Props) {
     <>
       <PerformanceMonitor factor={1} step={0.25} flipflops={3} onChange={({ factor }) => onQualityChange(factor)} />
       <primitive object={root} />
-      {places.map(({ island, anchor, bounds }) => (
-        <IslandTarget key={island.path} island={island} anchor={anchor} bounds={bounds} />
+      {places.map((place) => (
+        <IslandTarget key={place.island.path} world={root} place={place} />
       ))}
+      <OpenSea world={root} places={places} />
       {islands.map((island) => (
         // Each character shows up when its own file is ready, without holding back the world.
         <Suspense key={island.path} fallback={null}>
