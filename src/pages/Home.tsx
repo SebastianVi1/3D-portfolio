@@ -13,10 +13,13 @@ export function Home() {
   const heading = useRef<HTMLHeadingElement>(null)
   const { dialog, told, total, done, talking } = useDialog(HOME_PATH)
   const inTheSky = useSceneStore((state) => state.opening === 'name')
+  const balloon = useSceneStore((state) => state.balloon)
+  const setBalloon = useSceneStore((state) => state.setBalloon)
+  const flying = balloon !== 'home'
   const setOpening = useSceneStore((state) => state.setOpening)
   // The card comes with the map. Whoever skips the opening while the world loads also gets it, to read meanwhile.
   const loading = useSceneStore((state) => state.status === 'loading')
-  const showsCard = done || (loading && !inTheSky)
+  const showsCard = (done && !flying) || (loading && !inTheSky)
   const setTold = useSceneStore((state) => state.setTold)
   usePageTitle(`${profile.name} | ${profile.role}`)
 
@@ -33,11 +36,20 @@ export function Home() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [done, inTheSky, setOpening, setTold])
 
-  // At the end of the introduction, the bubble takes the focused button with it.
+  useEffect(() => {
+    if (!flying) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setBalloon('home')
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [flying, setBalloon])
+
+  // At the end of the introduction, the bubble takes the focused button with it. The ride in the balloon does the same.
   useEffect(() => {
     const lost = document.activeElement === document.body && navigator.userActivation?.hasBeenActive
-    if (done && lost) heading.current?.focus({ preventScroll: true })
-  }, [done])
+    if (done && !flying && lost) heading.current?.focus({ preventScroll: true })
+  }, [done, flying])
 
   return (
     <main id="contenido">
@@ -49,6 +61,22 @@ export function Home() {
           className="absolute bottom-8 left-1/2 z-20 min-h-11 -translate-x-1/2 cursor-pointer rounded-full bg-paper px-6 font-display text-lg font-bold hover:bg-sand short:bottom-4"
         >
           Saltar
+        </button>
+      )}
+
+      {/* The cloud that hides the change from the map to the basket. Balloon.tsx waits for it to cover the screen. */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 z-10 bg-white transition-opacity duration-400 ${balloon === 'cloud' ? '' : 'opacity-0'}`}
+      />
+      {balloon === 'riding' && (
+        <button
+          type="button"
+          autoFocus
+          onClick={() => setBalloon('home')}
+          className="absolute bottom-8 left-1/2 z-20 min-h-11 -translate-x-1/2 cursor-pointer rounded-full bg-paper px-6 font-display text-lg font-bold hover:bg-sand short:bottom-4"
+        >
+          Bajar del globo
         </button>
       )}
 

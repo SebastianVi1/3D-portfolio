@@ -8,6 +8,7 @@ import { placeBubble, placeBubbleBelow } from '../bubblePosition'
 import { coveredArea, isSideLayout } from '../layout'
 import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
+import { lensFor } from './lens'
 import { nameDistance, NAME_POSITION, OPENING_END } from './openingScript'
 import { spotOf } from './spots'
 
@@ -17,8 +18,7 @@ const HOME_TARGET = new Vector3(0, 0.3, 0)
 const LOOK_HEIGHT = 0.45
 /** Height above the ground that the speech bubble points at: just over the head. */
 const BUBBLE_HEIGHT = 0.68
-/** Narrow screens need a wider lens and more distance to fit the islands. */
-const PORTRAIT_FOV = 70
+/** Narrow screens need more distance to fit the islands. */
 const PORTRAIT_DISTANCE = 1.5
 /** The page content takes up room, so step back a little. */
 const PANEL_DISTANCE = 1.25
@@ -114,6 +114,8 @@ export function CameraRig({ reducedMotion }: Props) {
   const atScreen = pathname === PROJECTS_PATH
   const opening = useSceneStore((state) => state.opening)
   const inTheSky = opening === 'name'
+  /** `Balloon` moves the camera during the ride. Afterwards it flies back to the map from here. */
+  const riding = useSceneStore((state) => state.balloon !== 'home')
   const catActive = useSceneStore((state) => state.catActive)
   const flagStory = useSceneStore((state) => state.flagStory)
   const setOpening = useSceneStore((state) => state.setOpening)
@@ -122,7 +124,7 @@ export function CameraRig({ reducedMotion }: Props) {
 
   useEffect(() => {
     const camera = get().camera as PerspectiveCamera
-    camera.fov = portrait ? PORTRAIT_FOV : 38
+    camera.fov = lensFor(portrait)
     camera.updateProjectionMatrix()
   }, [get, portrait])
 
@@ -143,6 +145,10 @@ export function CameraRig({ reducedMotion }: Props) {
     }
 
     if (inTheSky) return
+    if (riding) {
+      flight.current = null
+      return
+    }
     const samePage = lastPath.current === pathname && (onMountain || atScreen || pathname === EXPERIENCE_PATH)
     lastPath.current = pathname
 
@@ -172,7 +178,7 @@ export function CameraRig({ reducedMotion }: Props) {
       island,
       target: fixed?.target,
     }
-  }, [get, pathname, key, onMap, onMountain, atScreen, done, inTheSky, portrait, reducedMotion, setArrivedPath, setOpening])
+  }, [get, pathname, key, onMap, onMountain, atScreen, done, inTheSky, riding, portrait, reducedMotion, setArrivedPath, setOpening])
 
   useEffect(() => {
     const current = controls.current
@@ -213,7 +219,7 @@ export function CameraRig({ reducedMotion }: Props) {
         setArrivedPath(trip.island?.path ?? null)
         setOpening('done')
       }
-    } else if (idle.current && !reducedMotion && onMap) {
+    } else if (idle.current && !reducedMotion && onMap && !riding) {
       void current.rotate(-IDLE_SPIN * delta, 0, false)
     }
   })
@@ -227,8 +233,10 @@ export function CameraRig({ reducedMotion }: Props) {
       catActive,
       beside: atScreen,
     })
-    const x = inTheSky ? 0 : right / 2
-    const y = inTheSky ? 0 : (bottom - top) / 2
+    // Nothing covers the view in the sky or in the balloon.
+    const free = inTheSky || riding
+    const x = free ? 0 : right / 2
+    const y = free ? 0 : (bottom - top) / 2
     const current = shift.current
     const jump = reducedMotion || current.view === ''
     current.x = jump ? x : MathUtils.damp(current.x, x, 4, delta)
@@ -260,6 +268,6 @@ export function CameraRig({ reducedMotion }: Props) {
   })
 
   return (
-    <CameraControls ref={controls} makeDefault enabled={opening === 'done' && !looking} minDistance={4} maxDistance={34} minPolarAngle={0.35} maxPolarAngle={1.42} />
+    <CameraControls ref={controls} makeDefault enabled={opening === 'done' && !looking && !riding} minDistance={4} maxDistance={34} minPolarAngle={0.35} maxPolarAngle={1.42} />
   )
 }

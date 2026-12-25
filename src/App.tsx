@@ -10,6 +10,8 @@ const menuItem =
 
 export function App() {
   const inTheSky = useSceneStore((state) => state.opening === 'name')
+  const riding = useSceneStore((state) => state.balloon !== 'home')
+  const menuHidden = inTheSky || riding
   const setOpening = useSceneStore((state) => state.setOpening)
   const { pathname } = useLocation()
 
@@ -28,8 +30,8 @@ export function App() {
       </a>
 
       <header
-        inert={inTheSky}
-        className={`${inTheSky ? 'opacity-0' : ''} transition-opacity duration-700 absolute inset-x-0 top-0 z-20 p-2 side:right-auto side:max-w-[calc(100%-min(500px,50vw))] side:p-4 short:p-2`}
+        inert={menuHidden}
+        className={`${menuHidden ? 'opacity-0' : ''} transition-opacity duration-700 absolute inset-x-0 top-0 z-20 p-2 side:right-auto side:max-w-[calc(100%-min(500px,50vw))] side:p-4 short:p-2`}
       >
         <nav aria-label="Principal">
           <ul className="grid grid-cols-4 gap-1.5 side:flex side:flex-wrap side:gap-2 short:gap-1.5">
