@@ -86,5 +86,5 @@ On an island page the beam stays on that island, and it turns freely on Inicio.
 
 - `public/models/avioneta.glb` is modelled by `scripts/avioneta.py` (Blender) and compressed by `scripts/avioneta.ts`.
 - Blender files, `web/` (the original WebGL viewer that parts of `src/three` were ported from) and the reference render stay out of git. `public/models/archipielago.glb` is a copy of `web/archipielago.glb`.
-- `wrangler.jsonc` configures Cloudflare Workers static assets serving `dist/`, with every unknown path handled by the router in the browser.
-- `VITE_SITE_URL` in `.env` (committed, not a secret) is the public address. It is empty until the site has one, and link previews need it.
+- The site is on Vercel, which publishes every push to `main` and makes a preview of each pull request. `vercel.json` sends every unknown path to `index.html`, for the router in the browser. `wrangler.jsonc` does the same for Cloudflare Workers, which is not in use.
+- `VITE_SITE_URL` in `.env` (committed, not a secret) is the public address. Link previews need it, so change it if the site gets its own domain.
