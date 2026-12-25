@@ -14,6 +14,8 @@ const TARGET_HEIGHT = 1.6
 export const DRAG_LIMIT = 6
 /** On an island page, labels stay hidden until the camera is at least this far out. */
 const OVERVIEW_DISTANCE = 15
+/** From the balloon, labels farther down than this are behind the edge of the basket. In radians. */
+const BASKET_EDGE = 0.55
 
 interface Props {
   island: Island
@@ -47,12 +49,15 @@ export function IslandTarget({ island, anchor, bounds }: Props) {
   useFrame(({ camera, controls }) => {
     if (!label.current) return
     const distance = camera.position.distanceTo(labelPosition)
+    const riding = useSceneStore.getState().balloon === 'riding'
     const scale = MathUtils.clamp(20 / distance, 0.55, 1)
-    label.current.style.transform = `translateY(${1500 / distance}px) scale(${scale})`
+    label.current.style.transform = `translateY(${(riding ? 500 : 1500) / distance}px) scale(${scale})`
     const zoom = (controls as CameraControlsImpl | null)?.distance ?? Infinity
     // The label of the island on screen would cover its character.
     const pointedAt = hovered && pathname !== island.path
-    const visible = !arriving && (onMap || pointedAt || zoom > OVERVIEW_DISTANCE)
+    const down = Math.asin((camera.position.y - labelPosition.y) / distance)
+    const behindBasket = riding && down > BASKET_EDGE
+    const visible = !arriving && !behindBasket && (onMap || pointedAt || zoom > OVERVIEW_DISTANCE)
     label.current.style.visibility = visible ? 'visible' : 'hidden'
   })
 
