@@ -8,6 +8,7 @@ import { placeBubble, placeBubbleBelow } from '../bubblePosition'
 import { coveredArea, isSideLayout } from '../layout'
 import { useSceneStore } from '../store/scene'
 import { useDialog } from '../useDialog'
+import { lensFor } from './lens'
 import { nameDistance, NAME_POSITION, OPENING_END } from './openingScript'
 import { spotOf } from './spots'
 
@@ -17,8 +18,7 @@ const HOME_TARGET = new Vector3(0, 0.3, 0)
 const LOOK_HEIGHT = 0.45
 /** Height above the ground that the speech bubble points at: just over the head. */
 const BUBBLE_HEIGHT = 0.68
-/** Narrow screens need a wider lens and more distance to fit the islands. */
-const PORTRAIT_FOV = 70
+/** Narrow screens need more distance to fit the islands. */
 const PORTRAIT_DISTANCE = 1.5
 /** The page content takes up room, so step back a little. */
 const PANEL_DISTANCE = 1.25
@@ -122,7 +122,7 @@ export function CameraRig({ reducedMotion }: Props) {
 
   useEffect(() => {
     const camera = get().camera as PerspectiveCamera
-    camera.fov = portrait ? PORTRAIT_FOV : 38
+    camera.fov = lensFor(portrait)
     camera.updateProjectionMatrix()
   }, [get, portrait])
 
