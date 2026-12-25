@@ -8,6 +8,7 @@ import { islands } from '../content/islands'
 import { modelFile } from '../downloadModel'
 import { useSceneStore } from '../store/scene'
 import { Badges } from './Badges'
+import { Balloon } from './Balloon'
 import { BigScreen } from './BigScreen'
 import { Bottle } from './Bottle'
 import { CameraRig } from './CameraRig'
@@ -36,7 +37,7 @@ export function World({ onQualityChange }: Props) {
   const elapsed = useRef(0)
   const frames = useRef(0)
 
-  const { root, update, places, cork, letter, cat, flags, whale } = useMemo(() => {
+  const { root, update, places, cork, letter, cat, flags, whale, balloon } = useMemo(() => {
     const world = createWorld(scene)
     return {
       root: world.root,
@@ -46,6 +47,7 @@ export function World({ onQualityChange }: Props) {
       cat: world.cat,
       flags: world.flags,
       whale: world.whale,
+      balloon: world.balloon,
       places: islands.map((island) => ({
         island,
         anchor: world.find(island.anchor).getWorldPosition(new Vector3()),
@@ -79,6 +81,7 @@ export function World({ onQualityChange }: Props) {
       <Bottle cork={cork} letter={letter} reducedMotion={reducedMotion} />
       <Cat pieces={cat} reducedMotion={reducedMotion} />
       <WhaleJump whale={whale} reducedMotion={reducedMotion} />
+      <Balloon balloon={balloon} reducedMotion={reducedMotion} />
       <BigScreen reducedMotion={reducedMotion} />
       <Flags pieces={flags} reducedMotion={reducedMotion} />
       <Lighthouse reducedMotion={reducedMotion} />

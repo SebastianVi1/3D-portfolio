@@ -114,6 +114,8 @@ export function CameraRig({ reducedMotion }: Props) {
   const atScreen = pathname === PROJECTS_PATH
   const opening = useSceneStore((state) => state.opening)
   const inTheSky = opening === 'name'
+  /** `Balloon` moves the camera during the ride. Afterwards it flies back to the map from here. */
+  const riding = useSceneStore((state) => state.balloon !== 'home')
   const catActive = useSceneStore((state) => state.catActive)
   const flagStory = useSceneStore((state) => state.flagStory)
   const setOpening = useSceneStore((state) => state.setOpening)
@@ -143,6 +145,10 @@ export function CameraRig({ reducedMotion }: Props) {
     }
 
     if (inTheSky) return
+    if (riding) {
+      flight.current = null
+      return
+    }
     const samePage = lastPath.current === pathname && (onMountain || atScreen || pathname === EXPERIENCE_PATH)
     lastPath.current = pathname
 
@@ -172,7 +178,7 @@ export function CameraRig({ reducedMotion }: Props) {
       island,
       target: fixed?.target,
     }
-  }, [get, pathname, key, onMap, onMountain, atScreen, done, inTheSky, portrait, reducedMotion, setArrivedPath, setOpening])
+  }, [get, pathname, key, onMap, onMountain, atScreen, done, inTheSky, riding, portrait, reducedMotion, setArrivedPath, setOpening])
 
   useEffect(() => {
     const current = controls.current
@@ -213,7 +219,7 @@ export function CameraRig({ reducedMotion }: Props) {
         setArrivedPath(trip.island?.path ?? null)
         setOpening('done')
       }
-    } else if (idle.current && !reducedMotion && onMap) {
+    } else if (idle.current && !reducedMotion && onMap && !riding) {
       void current.rotate(-IDLE_SPIN * delta, 0, false)
     }
   })
@@ -227,8 +233,10 @@ export function CameraRig({ reducedMotion }: Props) {
       catActive,
       beside: atScreen,
     })
-    const x = inTheSky ? 0 : right / 2
-    const y = inTheSky ? 0 : (bottom - top) / 2
+    // Nothing covers the view in the sky or in the balloon.
+    const free = inTheSky || riding
+    const x = free ? 0 : right / 2
+    const y = free ? 0 : (bottom - top) / 2
     const current = shift.current
     const jump = reducedMotion || current.view === ''
     current.x = jump ? x : MathUtils.damp(current.x, x, 4, delta)
@@ -260,6 +268,6 @@ export function CameraRig({ reducedMotion }: Props) {
   })
 
   return (
-    <CameraControls ref={controls} makeDefault enabled={opening === 'done' && !looking} minDistance={4} maxDistance={34} minPolarAngle={0.35} maxPolarAngle={1.42} />
+    <CameraControls ref={controls} makeDefault enabled={opening === 'done' && !looking && !riding} minDistance={4} maxDistance={34} minPolarAngle={0.35} maxPolarAngle={1.42} />
   )
 }
