@@ -1,4 +1,6 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react'
+// Inline, so the name is there from the first moment of the loading screen.
+import nameLogo from '../assets/logo/name.svg?inline'
 import mapPicture from '../assets/mapa.webp'
 import { useSceneStore } from '../store/scene'
 
@@ -26,6 +28,8 @@ function Loading() {
   const progress = useSceneStore((state) => state.progress)
   return (
     <div role="status" className="absolute inset-x-0 top-[28%] flex flex-col items-center gap-3 font-display text-lg font-bold side:top-[42%]">
+      {/* The page already has the name as text. */}
+      <img src={nameLogo} alt="" className="mb-2 w-72" />
       Cargando el archipiélago
       <div aria-hidden className="h-3 w-52 overflow-hidden rounded-full bg-paper">
         <div
