@@ -46,6 +46,8 @@ A single-page portfolio. A 3D world of six islands is the navigation, and each i
 
 **Layout and camera are coupled.** `src/layout.ts` tells `CameraRig` how much of the screen the sheet and the bubble take, so the island is centred in the free part. Keep it in step with the `side` and `short` variants in `src/index.css` and the panel sizes in `Panel.tsx` and `Home.tsx`.
 
+**A click outside the current island goes back to the map.** `OpenSea.tsx` takes the clicks on the sea and the sky, and `IslandTarget` those on the water around its own island. `useLeaveIsland.ts` tests the click against the model, by the names of the objects that stand on land (`ON_LAND`), so a new object on an island needs its prefix there. Other islands and the things with a click of their own keep it.
+
 **The camera flies to the character, not to the island.** `Character` writes its position to `src/three/spots.ts` and `CameraRig` follows it during the flight. Each `view` in `islands.ts` was chosen so that no palm, tree or nearby island hides the character anywhere on its walk. If you change a `view` or a `path`, check several points of the walk.
 
 **The lighthouse switches between day and night.** Only a click on the tower does it, so the page has no button for it. `night` in the store is the switch, and it starts as day on every load. `Lighthouse.tsx` eases the `night` uniform of `src/three/night.ts`, which every world material reads. Only the 3D world changes, not the page. A new unlit material has to go through `createNightMaterial` or `byNight`, or it stays bright at night. The windows, lava, fires and screens that shine are listed in `night.ts` by position and texture colour, so check them if an island changes in Blender.
