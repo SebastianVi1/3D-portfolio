@@ -3,7 +3,7 @@ import { MeshBasicNodeMaterial } from 'three/webgpu'
 import { byNight } from './night'
 
 /** Light from above and a little from the left, as in the baked world. */
-const light = smoothstep(-0.75, 0.6, dot(normalWorld, vec3(-0.45, 0.8, 0.4)))
+export const light = smoothstep(-0.75, 0.6, dot(normalWorld, vec3(-0.45, 0.8, 0.4)))
 
 /**
  * A plain colour with a soft shade, for small things made in code. `shade` is its colour away from the light.

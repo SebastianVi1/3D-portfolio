@@ -18,6 +18,7 @@ import { Flags } from './Flags'
 import { IslandTarget } from './IslandTarget'
 import { Lighthouse } from './Lighthouse'
 import { Opening } from './Opening'
+import { WhaleJump } from './WhaleJump'
 import { useReducedMotion } from '../useReducedMotion'
 
 const model = modelFile.then((file) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(file, ''))
@@ -35,7 +36,7 @@ export function World({ onQualityChange }: Props) {
   const elapsed = useRef(0)
   const frames = useRef(0)
 
-  const { root, update, places, cork, letter, cat, flags } = useMemo(() => {
+  const { root, update, places, cork, letter, cat, flags, whale } = useMemo(() => {
     const world = createWorld(scene)
     return {
       root: world.root,
@@ -44,6 +45,7 @@ export function World({ onQualityChange }: Props) {
       letter: world.letter,
       cat: world.cat,
       flags: world.flags,
+      whale: world.whale,
       places: islands.map((island) => ({
         island,
         anchor: world.find(island.anchor).getWorldPosition(new Vector3()),
@@ -76,6 +78,7 @@ export function World({ onQualityChange }: Props) {
       ))}
       <Bottle cork={cork} letter={letter} reducedMotion={reducedMotion} />
       <Cat pieces={cat} reducedMotion={reducedMotion} />
+      <WhaleJump whale={whale} reducedMotion={reducedMotion} />
       <BigScreen reducedMotion={reducedMotion} />
       <Flags pieces={flags} reducedMotion={reducedMotion} />
       <Lighthouse reducedMotion={reducedMotion} />
