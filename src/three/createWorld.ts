@@ -99,12 +99,13 @@ export function createWorld(model: Group) {
       o.rotation.y = Math.sin(t * 0.3) * 0.08
     }
   })
+  const balloonObject = find('globo_aerostatico')
+  const drift = new Vector3()
   each('globo', (o) => {
     const p = o.position.clone()
     const moveShadow = addShadow(1.5, 1.5, o)
     return (t) => {
-      o.position.y = p.y + Math.sin(t * 0.6) * 0.18
-      o.position.x = p.x + Math.sin(t * 0.23) * 0.35
+      o.position.set(p.x + Math.sin(t * 0.23) * 0.35, p.y + Math.sin(t * 0.6) * 0.18, p.z).add(drift)
       o.rotation.y = t * 0.08
       moveShadow()
     }
@@ -162,6 +163,16 @@ export function createWorld(model: Group) {
 
   const whale = createWhale(find('cola_ballena') as Mesh, find('ondas_ballena') as Mesh, water.tailAway)
 
+  /** The balloon, which the ride moves away from its place. `drift` is how far it is. */
+  const balloon = {
+    position: balloonObject.position,
+    drift: drift as Readonly<Vector3>,
+    show: (visible: boolean) => { balloonObject.visible = visible },
+    move: (away: Vector3) => { drift.copy(away) },
+    /** Brings it a part of the way home. */
+    comeHome: (step: number) => { drift.multiplyScalar(drift.lengthSq() < 1e-4 ? 0 : Math.exp(-0.7 * step)) },
+  }
+
   // The sea and the gulls already have their own.
   const materials = new Map<MeshBasicMaterial, ReturnType<typeof createNightMaterial>>()
   root.traverse((object) => {
@@ -175,5 +186,7 @@ export function createWorld(model: Group) {
   const update: Tick = (t) => ticks.forEach((tick) => tick(t))
   update(0)
 
-  return { root, find, update, cork, letter, cat, flags, whale }
+  return { root, find, update, cork, letter, cat, flags, whale, balloon }
 }
+
+export type BalloonInWorld = ReturnType<typeof createWorld>['balloon']
