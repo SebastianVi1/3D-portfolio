@@ -9,6 +9,8 @@ import { EXPERIENCE_PATH, HOME_PATH } from '../content/islands'
 type Opening = 'name' | 'dive' | 'done'
 /** `opening`: the bottle opens in the 3D world. `open`: the page shows the letter. */
 type Letter = 'closed' | 'opening' | 'open'
+/** `boarding`: the camera flies to the balloon. `cloud`: a cloud hides the change to the basket. `riding`: in the air. */
+type Balloon = 'home' | 'boarding' | 'cloud' | 'riding'
 type Status = 'loading' | 'ready' | 'failed'
 
 // It only plays when the site opens on the home page, and never for visitors who prefer less motion.
@@ -50,6 +52,9 @@ interface SceneState {
   /** The project that the visitor picked with a click on the screen of Proyectos, as in `projectParts`. */
   pickedProject: number | null
   pickProject: (project: number | null) => void
+  /** The ride in the balloon, which only starts on the map. */
+  balloon: Balloon
+  setBalloon: (balloon: Balloon) => void
   setStatus: (status: Status) => void
   setOpening: (opening: Opening) => void
   setProgress: (progress: number | null) => void
@@ -82,9 +87,11 @@ export const useSceneStore = create<SceneState>()((set) => ({
   pickedProject: null,
   pickProject: (pickedProject) => set({ pickedProject }),
   setFlagStory: (flagStory) => set({ flagStory }),
+  balloon: 'home',
+  setBalloon: (balloon) => set({ balloon }),
   night: false,
   toggleNight: () => set(({ night }) => ({ night: !night })),
-  setStatus: (status) => set(status === 'failed' ? { status, opening: 'done' } : { status }),
+  setStatus: (status) => set(status === 'failed' ? { status, opening: 'done', balloon: 'home' } : { status }),
   setOpening: (opening) => set({ opening }),
   setProgress: (progress) => set({ progress }),
   setHoveredPath: (hoveredPath) => set({ hoveredPath }),
