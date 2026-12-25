@@ -8,6 +8,7 @@ import { createFlagPieces, withoutFlagShadows } from './flagPieces'
 import { createGull } from './gulls'
 import { createNightMaterial } from './night'
 import { createWater } from './water'
+import { createWhale } from './whale'
 
 type Tick = (t: number) => void
 
@@ -159,6 +160,8 @@ export function createWorld(model: Group) {
   const flags = createFlagPieces(mountain)
   root.add(...flags.map(({ flag }) => flag))
 
+  const whale = createWhale(find('cola_ballena') as Mesh, find('ondas_ballena') as Mesh, water.tailAway)
+
   // The sea and the gulls already have their own.
   const materials = new Map<MeshBasicMaterial, ReturnType<typeof createNightMaterial>>()
   root.traverse((object) => {
@@ -172,5 +175,5 @@ export function createWorld(model: Group) {
   const update: Tick = (t) => ticks.forEach((tick) => tick(t))
   update(0)
 
-  return { root, find, update, cork, letter, cat, flags }
+  return { root, find, update, cork, letter, cat, flags, whale }
 }
