@@ -1,16 +1,16 @@
 import { Remark } from '../components/Bubble'
 import { Panel } from '../components/Panel'
 import { ExternalLink, Section } from '../components/ui'
-import { catLines } from '../content/cat'
 import { dialogs } from '../content/dialogs'
 import { ABOUT_PATH } from '../content/islands'
 import { cvs, profile } from '../content/profile'
+import { sansonLines } from '../content/sanson'
 import { useSceneStore } from '../store/scene'
 
 export function About() {
   return (
     <>
-      <CatRemark />
+      <SansonRemark />
       <Panel
         title="Sobre mí"
         parts={[
@@ -54,9 +54,9 @@ export function About() {
   )
 }
 
-/** Sebas explains each dream of the giant cat. */
-function CatRemark() {
-  const clicks = useSceneStore((state) => state.catStep)
-  const active = useSceneStore((state) => state.catActive)
-  return active && <Remark speaker={dialogs[ABOUT_PATH]!.speaker} line={catLines[clicks - 1]} />
+/** Sebas explains each dream of Sansón. */
+function SansonRemark() {
+  const clicks = useSceneStore((state) => state.sansonStep)
+  const active = useSceneStore((state) => state.sansonActive)
+  return active && <Remark speaker={dialogs[ABOUT_PATH]!.speaker} line={sansonLines[clicks - 1]} />
 }

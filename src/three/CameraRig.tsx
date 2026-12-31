@@ -84,6 +84,7 @@ interface Flight {
 function targetOf(island: Island | undefined) {
   if (!island) return HOME_TARGET.clone()
   const target = spotOf(island).clone()
+  target.x += island.aside ?? 0
   target.y += LOOK_HEIGHT
   return target
 }
@@ -116,7 +117,7 @@ export function CameraRig({ reducedMotion }: Props) {
   const inTheSky = opening === 'name'
   /** `Balloon` moves the camera during the ride. Afterwards it flies back to the map from here. */
   const riding = useSceneStore((state) => state.balloon !== 'home')
-  const catActive = useSceneStore((state) => state.catActive)
+  const sansonActive = useSceneStore((state) => state.sansonActive)
   const flagStory = useSceneStore((state) => state.flagStory)
   const setOpening = useSceneStore((state) => state.setOpening)
   const nameTime = useRef(0)
@@ -230,7 +231,7 @@ export function CameraRig({ reducedMotion }: Props) {
       isHome: pathname === HOME_PATH,
       sheetOpen,
       hasDialog: !done && !looking,
-      catActive,
+      sansonActive,
       beside: atScreen,
     })
     // Nothing covers the view in the sky or in the balloon.
@@ -250,7 +251,7 @@ export function CameraRig({ reducedMotion }: Props) {
   // Keep the speech bubble over the character's head.
   useFrame(({ camera, size }) => {
     const island = islands.find(({ path }) => path === pathname)
-    if ((done && !catActive && flagStory === null) || !island) return
+    if ((done && !sansonActive && flagStory === null) || !island) return
     camera.updateMatrixWorld()
     head.copy(spotOf(island))
     // On a phone the bubble would hide the flags behind Cima, or the screen next to Tuerca.
@@ -263,7 +264,7 @@ export function CameraRig({ reducedMotion }: Props) {
       return
     }
     const covered = coveredArea(size.width, size.height, { isHome: pathname === HOME_PATH, sheetOpen, hasDialog: !done })
-    // What Sebas says about the cat goes to his right, away from its face, and Tuerca's bubble away from the screen.
+    // What Sebas says about Sansón goes to his right, away from the dog's face, and Tuerca's bubble away from the screen.
     placeBubble(((head.x + 1) / 2) * size.width, ((1 - head.y) / 2) * size.height, size.width, size.height, covered, atScreen ? 0 : done ? 0.15 : 0.5)
   })
 

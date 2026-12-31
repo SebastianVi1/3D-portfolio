@@ -228,7 +228,7 @@ function createTv(): Dream {
 /** Seconds into each dream that show it best when nothing may move. */
 const STILL = 0.95
 
-/** The sleeping cat's "Zzz": three letters that rise one after the other. */
+/** The "Zzz" of the sleeping dog: three letters that rise one after the other. */
 function createSnore() {
   const group = new Group()
   const letters = [0, 1, 2].map(() => {
@@ -255,7 +255,7 @@ function createSnore() {
   return { group, update }
 }
 
-/** Everything over the head of the cat. The groups should face the camera. */
+/** Everything over the head of Sansón. The groups should face the camera. */
 export function createDreams() {
   const cloud = new Group()
   const { balls, update: updateCloud } = createCloud()

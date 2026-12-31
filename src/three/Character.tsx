@@ -130,9 +130,9 @@ function Inhabitant({ island, model, reducedMotion }: Props & { model: GLTF }) {
   const here = useLocation().pathname === island.path
   const arrived = useArrival(island.path, island.path === HOME_PATH && done)
   const greeting = hovered || arrived
-  /** Sebas comments on the dreams of the cat, and Cima on the flags. */
+  /** Sebas comments on the dreams of Sansón, and Cima on the flags. */
   const commenting = useSceneStore(
-    (state) => (island.path === ABOUT_PATH && state.catActive) || (island.path === EXPERIENCE_PATH && state.flagStory !== null),
+    (state) => (island.path === ABOUT_PATH && state.sansonActive) || (island.path === EXPERIENCE_PATH && state.flagStory !== null),
   )
   /** Stands still and faces the visitor. */
   const attentive = greeting || talking || commenting || (here && looking)

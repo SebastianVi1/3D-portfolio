@@ -1,5 +1,6 @@
 import {
   abs, color, cos, distance, dot, length, luminance, max, mix, positionWorld, sin, smoothstep, step, texture, uniform, vec2, vec3, vec4,
+  vertexColor,
 } from 'three/tsl'
 import { Color, MeshBasicNodeMaterial, type MeshBasicMaterial, type Node } from 'three/webgpu'
 
@@ -102,6 +103,8 @@ export function createNightMaterial(source: MeshBasicMaterial, repaint?: (day: N
 }
 
 function paintOf(source: MeshBasicMaterial): Node<'vec4'> {
-  const tint = vec4(color(source.color), source.opacity)
+  const plain = vec4(color(source.color), source.opacity)
+  // Sansón has its light in the corners of the model instead of a texture.
+  const tint = source.vertexColors ? plain.mul(vertexColor()) : plain
   return source.map ? texture(source.map).mul(tint) : tint
 }

@@ -16,6 +16,8 @@ export interface Island {
   shore: string
   /** Camera position relative to the character. The home page shows the whole world instead. */
   view: [x: number, y: number, z: number]
+  /** How far along x the camera looks away from the character, to keep in view something next to it. */
+  aside?: number
   character: Character
 }
 
@@ -38,6 +40,8 @@ export const islands: Island[] = [
   {
     path: ABOUT_PATH, label: 'Sobre mí', anchor: 'ancla_sobre_mi', shore: 'espuma_1_gato',
     view: [-1.75, 2.3, 4.8],
+    // Towards Sansón, who is wide.
+    aside: -0.6,
     character: {
       model: 'sebas', ground: 0.3,
       path: [[-6.36, -1.43], [-5.94, -1.51], [-5.95, -1.87], [-6.32, -1.88], [-6.67, -1.84], [-6.72, -1.51]],

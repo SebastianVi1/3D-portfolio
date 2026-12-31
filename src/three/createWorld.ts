@@ -2,11 +2,11 @@ import {
   Box3, CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3,
   type Group, type Object3D, type Texture,
 } from 'three/webgpu'
-import { createCatPieces } from './catPieces'
 import { detachPiece } from './detachPiece'
 import { createFlagPieces, withoutFlagShadows } from './flagPieces'
 import { createGull } from './gulls'
 import { createNightMaterial } from './night'
+import { createSansonPieces, withoutCatShadow } from './sansonPieces'
 import { createWater } from './water'
 import { createWhale } from './whale'
 
@@ -32,8 +32,12 @@ export const createShadowMaterial = () =>
  * Copies the loaded model and adds the motion from web/visor_fuente.js.
  * Works on a copy so the model in the loader cache keeps its original pose.
  */
-export function createWorld(model: Group) {
+export function createWorld(model: Group, sansonModel: Group | null) {
   const root = model.clone(true)
+  // Sansón sleeps where the island model has a giant cat. It has to be in the world before the motion and the night.
+  root.getObjectByName('gato_dormido')?.removeFromParent()
+  const dog = sansonModel?.clone(true)
+  if (dog) root.add(...dog.children)
   root.updateMatrixWorld(true)
   const ticks: Tick[] = []
 
@@ -128,7 +132,7 @@ export function createWorld(model: Group) {
   each('contenedor', (o) => (t) => {
     o.rotation.y = Math.sin(t * 0.7) * 0.12
   })
-  each('gato', (o) => (t) => {
+  each('sanson', (o) => (t) => {
     const k = Math.sin(t * 1.4)
     o.scale.set(1 + k * 0.004, 1 + k * 0.016, 1 + k * 0.006)
   })
@@ -154,7 +158,7 @@ export function createWorld(model: Group) {
   letter.userData.baked = letter.material
   root.add(cork, letter)
 
-  const cat = createCatPieces(find('gato_dormido') as Mesh)
+  const sanson = dog && createSansonPieces(root)
 
   const mountain = find('isla_experiencia') as Mesh
   const mountainMaterial = mountain.material
@@ -173,12 +177,16 @@ export function createWorld(model: Group) {
     comeHome: (step: number) => { drift.multiplyScalar(drift.lengthSq() < 1e-4 ? 0 : Math.exp(-0.7 * step)) },
   }
 
+  const dogIsland = (find('isla_sobre_mi') as Mesh).material
+  // Where the textures still show something that is no longer there.
+  const repaints = new Map([[mountainMaterial, withoutFlagShadows], [dogIsland, withoutCatShadow]])
+
   // The sea and the gulls already have their own.
   const materials = new Map<MeshBasicMaterial, ReturnType<typeof createNightMaterial>>()
   root.traverse((object) => {
     if (!(object instanceof Mesh) || !(object.material instanceof MeshBasicMaterial)) return
     const source = object.material
-    const material = materials.get(source) ?? createNightMaterial(source, source === mountainMaterial ? withoutFlagShadows : undefined)
+    const material = materials.get(source) ?? createNightMaterial(source, repaints.get(source))
     materials.set(source, material)
     object.material = material
   })
@@ -186,7 +194,7 @@ export function createWorld(model: Group) {
   const update: Tick = (t) => ticks.forEach((tick) => tick(t))
   update(0)
 
-  return { root, find, update, cork, letter, cat, flags, whale, balloon }
+  return { root, find, update, cork, letter, sanson, flags, whale, balloon }
 }
 
 export type BalloonInWorld = ReturnType<typeof createWorld>['balloon']
