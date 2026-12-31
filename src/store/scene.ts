@@ -1,6 +1,6 @@
 import { create } from 'zustand'
-import { catLines } from '../content/cat'
 import { EXPERIENCE_PATH, HOME_PATH } from '../content/islands'
+import { sansonLines } from '../content/sanson'
 
 /**
  * The opening scene of the home page. `name`: clouds form the name, over an empty sky, and a plane breaks them.
@@ -35,14 +35,14 @@ interface SceneState {
   /** The letter in the bottle of the contact island. */
   letter: Letter
   setLetter: (letter: Letter) => void
-  /** Clicks on the cat of Sobre mí in this round, from 0. Each one shows a line of content/cat.ts, and the last wakes it up. */
-  catStep: number
-  /** The dream of the last click is on screen, or the cat is awake. */
-  catActive: boolean
-  pokeCat: () => void
-  /** Ends the dream, or puts the cat back to sleep. */
-  calmCat: () => void
-  resetCat: () => void
+  /** Clicks on Sansón in this round, from 0. Each one shows a line of content/sanson.ts, and the last wakes the dog up. */
+  sansonStep: number
+  /** The dream of the last click is on screen, or Sansón is awake. */
+  sansonActive: boolean
+  pokeSanson: () => void
+  /** Ends the dream, or puts Sansón back to sleep. */
+  calmSanson: () => void
+  resetSanson: () => void
   /** Number of lines of Cima whose flags are planted on the mountain of Experiencia. */
   climbed: number
   setClimbed: (lines: number) => void
@@ -72,15 +72,15 @@ export const useSceneStore = create<SceneState>()((set) => ({
   told: {},
   letter: 'closed',
   setLetter: (letter) => set({ letter }),
-  catStep: 0,
-  catActive: false,
-  pokeCat: () =>
-    set(({ catStep, catActive }) => {
-      const awake = catStep === catLines.length
-      return awake && catActive ? {} : { catStep: awake ? 1 : catStep + 1, catActive: true }
+  sansonStep: 0,
+  sansonActive: false,
+  pokeSanson: () =>
+    set(({ sansonStep, sansonActive }) => {
+      const awake = sansonStep === sansonLines.length
+      return awake && sansonActive ? {} : { sansonStep: awake ? 1 : sansonStep + 1, sansonActive: true }
     }),
-  calmCat: () => set({ catActive: false }),
-  resetCat: () => set({ catStep: 0, catActive: false }),
+  calmSanson: () => set({ sansonActive: false }),
+  resetSanson: () => set({ sansonStep: 0, sansonActive: false }),
   climbed: 0,
   setClimbed: (climbed) => set({ climbed }),
   flagStory: null,

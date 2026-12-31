@@ -9,7 +9,7 @@ import { spotOf } from './spots'
 /** Pointer travel in pixels above which a click counts as dragging the camera. */
 export const DRAG_LIMIT = 6
 /** Names in archipielago.glb of what stands on the islands. The rest is sea, or moves over it. */
-const ON_LAND = /^(isla|gato|robot|lava|engrane|contenedor|botella)_/
+const ON_LAND = /^(isla|sanson|robot|lava|engrane|contenedor|botella)_/
 const CHARACTER_HEIGHT = 0.7
 /** A little more than the character, so a click just next to it does not leave the island. */
 const CHARACTER_RADIUS = 0.3

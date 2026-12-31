@@ -25,3 +25,11 @@ export const modelFile = download('/models/archipielago.glb')
 
 // World.tsx handles the error. This stops the browser reporting it before that code has loaded.
 modelFile.catch(() => {})
+
+/** Sansón, who takes the place of an animal of the island model. Without the file, the world shows without the dog. */
+export const sansonFile = fetch('/models/sanson.glb')
+  .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error(`${response.status}`))))
+  .catch((error: unknown) => {
+    console.warn('Could not load Sansón', error)
+    return null
+  })
